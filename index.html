@@ -283,7 +283,7 @@ document.querySelectorAll('[data-help-action]').forEach(b=>b.addEventListener('c
 }));
 
 const helpPanel=document.getElementById('helpPanel'),helpLaunch=document.getElementById('helpLaunch'),helpMessages=document.getElementById('helpMessages');
-function helpSay(text,who='bot'){const el=document.createElement('div');el.className='help-msg'+(who==='user'?' user':'');el.textContent=text;helpMessages.appendChild(el);helpMessages.scrollTop=helpMessages.scrollHeight;}
+function helpSay(text,who='bot'){const el=document.createElement('div');el.className='help-msg'+(who==='user'?' user':who==='admin'?' admin':'');el.textContent=text;helpMessages.appendChild(el);helpMessages.scrollTop=helpMessages.scrollHeight;}
 function helpAnswer(raw){const q=raw.toLowerCase();
  if(!currentUser)return 'You are currently browsing as a guest. Select “Create account” to register with your email and password, then confirm your email address. If you already have an account, select “Login”. After signing in, I can explain reviews, points, membership levels, referrals, and your dashboard. Never enter your password in the chat.';
  if(/hello|hi|salam|assalam|hey/.test(q))return 'Hello! How can I help? You can ask about points, membership levels, reviews, or referrals.';
