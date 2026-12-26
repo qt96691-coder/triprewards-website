@@ -19,7 +19,8 @@ const config = window.TRIP_REWARDS_SUPABASE || {};
 const configured = config.url && config.anonKey &&
   !config.url.includes('YOUR-PROJECT-REF') && !config.anonKey.includes('YOUR_SUPABASE');
 const supabase = configured ? createClient(config.url, config.anonKey) : null;
-let mode='login', currentUser=null;\nwindow.copyReferralLink=async()=>{const el=$('referralLink');try{await navigator.clipboard.writeText(el.value);$('referralStatus').textContent='Referral link copied. Share it with someone you know.';}catch(e){el.select();document.execCommand('copy');$('referralStatus').textContent='Referral link copied.';}};
+let mode='login', currentUser=null;
+window.copyReferralLink=async()=>{const el=$('referralLink');try{await navigator.clipboard.writeText(el.value);$('referralStatus').textContent='Referral link copied. Share it with someone you know.';}catch(e){el.select();document.execCommand('copy');$('referralStatus').textContent='Referral link copied.';}};
 const $=id=>document.getElementById(id);
 function message(id,text,error=false){$(id).textContent=text;$(id).className='status'+(error?' error':' ok')}
 function setupNotice(){
@@ -55,7 +56,10 @@ async function refresh(){
     const {data:members,error:membersError}=await supabase.from('profiles').select('id,email,full_name').order('created_at',{ascending:false}).limit(500);
     if(!membersError){$('targetId').innerHTML='<option value="">Select a member</option>'+(members||[]).map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.full_name||m.email)+' — '+escapeHtml(m.email)+'</option>').join('');}
   } else {$('rolePill').textContent='MEMBER';$('adminArea').classList.add('hidden');}
-  const referralUrl=location.origin+location.pathname+'?ref='+encodeURIComponent(profile.referral_code||'');$('referralLink').value=referralUrl;\n  const {data:referrals,error:referralError}=await supabase.from('profiles').select('id,email,created_at').eq('referred_by',user.id).order('created_at',{ascending:false}).limit(100);\n  if(!referralError){const invited=referrals||[];$('referralCount').textContent=invited.length+' referral'+(invited.length===1?'':'s');$('referralList').innerHTML=invited.length?'<ul>'+invited.map(m=>'<li>'+escapeHtml(m.email)+' — joined '+new Date(m.created_at).toLocaleDateString()+'</li>').join('')+'</ul>':'No referral signups yet.';}\n  $('history').innerHTML=entries.length?'<table><thead><tr><th>Date</th><th>Activity</th><th>Points</th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td>'+escapeHtml(x.reason)+'</td><td>'+Number(x.delta>0?'+':'')+x.delta+'</td></tr>').join('')+'</tbody></table>':'No points activity yet.';
+  const referralUrl=location.origin+location.pathname+'?ref='+encodeURIComponent(profile.referral_code||'');$('referralLink').value=referralUrl;
+  const {data:referrals,error:referralError}=await supabase.from('profiles').select('id,email,created_at').eq('referred_by',user.id).order('created_at',{ascending:false}).limit(100);
+  if(!referralError){const invited=referrals||[];$('referralCount').textContent=invited.length+' referral'+(invited.length===1?'':'s');$('referralList').innerHTML=invited.length?'<ul>'+invited.map(m=>'<li>'+escapeHtml(m.email)+' — joined '+new Date(m.created_at).toLocaleDateString()+'</li>').join('')+'</ul>':'No referral signups yet.';}
+  $('history').innerHTML=entries.length?'<table><thead><tr><th>Date</th><th>Activity</th><th>Points</th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td>'+escapeHtml(x.reason)+'</td><td>'+Number(x.delta>0?'+':'')+x.delta+'</td></tr>').join('')+'</tbody></table>':'No points activity yet.';
  }catch(e){message('authStatus',e.message||'Could not load your account.',true);}
 }
 $('authForm').addEventListener('submit',async e=>{
