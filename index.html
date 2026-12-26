@@ -40,7 +40,7 @@ window.reviewReferral=async(id,decision)=>{
   await refresh();
  }catch(e){message('adminStatus',e.message||'Referral update nahi ho saka.',true);}
 };
-\nwindow.signOut=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){message('authStatus',error.message,true);return;}location.reload();};
+window.signOut=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){message('authStatus',error.message,true);return;}location.reload();};
 function renderTier(points){
  const tiers=[{name:'Silver',icon:'🥈',min:0,next:1000,perk:'Standard points on approved contributions and a Silver badge.'},{name:'Gold',icon:'🥇',min:1000,next:3000,perk:'1.10× eligible contribution points, Gold badge and early activity access.'},{name:'Platinum',icon:'💠',min:3000,next:7000,perk:'1.25× eligible contribution points, Platinum badge and priority review.'},{name:'Diamond',icon:'💎',min:7000,next:null,perk:'1.50× eligible contribution points, Diamond badge, priority support and exclusive activities.'}];
  const t=[...tiers].reverse().find(x=>points>=x.min)||tiers[0], n=tiers[tiers.indexOf(t)+1];
