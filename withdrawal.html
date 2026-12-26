@@ -365,6 +365,7 @@ async function refresh(){
   $('dashboardDailyPoints').textContent=Math.floor(dailyPoints).toLocaleString();$('dashboardTotalPoints').textContent=pointTotal;
   const homeSummary=$('memberHomeSummary');if(homeSummary){$('homeUsername').textContent=displayName;$('homeDailyPoints').textContent=Math.floor(dailyPoints).toLocaleString();$('homeTotalPoints').textContent=pointTotal;homeSummary.classList.remove('hidden');}
   $('balance').textContent=pointTotal;$('heroPoints').textContent=pointTotal;
+  loadCurrencySettings().catch(e=>console.warn('Could not load currency settings:',e));
   const {count:approvedReviewCount,error:approvedReviewError}=await supabase.from('place_reviews').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('status','approved');
   if(approvedReviewError)throw approvedReviewError;
   renderTier(approvedReviewCount||0);
