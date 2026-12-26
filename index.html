@@ -185,7 +185,9 @@ window.openMemberArea=async(target)=>{
 };
 window.toggleMenu=(force)=>{const menu=document.getElementById('sideMenu'),shade=document.getElementById('menuShade'),btn=document.getElementById('menuToggle');const open=typeof force==='boolean'?force:!menu.classList.contains('open');menu.classList.toggle('open',open);shade.classList.toggle('open',open);menu.setAttribute('aria-hidden',String(!open));btn.setAttribute('aria-expanded',String(open));};
 window.copyReferralLink=async()=>{const el=$('referralLink');try{await navigator.clipboard.writeText(el.value);$('referralStatus').textContent='Referral link copied. Share it with someone you know.';}catch(e){el.select();document.execCommand('copy');$('referralStatus').textContent='Referral link copied.';}};
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id)
+$('withdrawCurrency')?.addEventListener('change',renderCurrencyEstimate);$('saveCurrencySettings')?.addEventListener('click',saveCurrencySettings);
+;
 
 let places=[];
 async function loadPlaces(){
@@ -501,3 +503,4 @@ helpLaunch.addEventListener('click',()=>helpOpen(helpPanel.classList.contains('h
 document.getElementById('helpForm').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('helpInput'),q=input.value.trim();if(!q)return;input.value='';await submitSupportQuestion(q);});
 document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',async()=>{const q=b.getAttribute('data-help');await submitSupportQuestion(q);}));
 setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSupportConversation();if(currentUser&&!$('adminArea').classList.contains('hidden'))loadAdminSupport();},15000);
+</script></body></html>
