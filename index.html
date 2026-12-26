@@ -292,9 +292,9 @@ function helpAnswer(raw){const q=raw.toLowerCase();
  if(/point|balance|reward|euro/.test(q))return 'Points may be awarded when eligible, genuine contributions are approved. You can view your balance and history in your dashboard. Programme points are not currently cash or withdrawable funds.';
  if(/refer|referral|invite|code/.test(q))return 'A referral code can optionally be entered when creating an account, alongside your email and password. A referral code is not required when logging in.';
  if(/sign.?up|register|account|login|sign.?in|password/.test(q))return 'To create an account, select “Create account” in the My Account section, enter your email and password, and complete email confirmation. Never share your password or verification link.';
- if(/admin|administrator|support|contact|help/.test(q))return 'Administrator approvals and account points are managed through the website admin panel. I am an automated FAQ assistant and cannot change accounts, adjust points, or perform administrator actions.';
+ if(/admin|administrator|support|contact|help/.test(q))return 'Your message is saved in the support inbox. The admin team can review your issue and reply to you in this chat. Account changes and points adjustments still require an administrator.';
  if(/google|maps|place|location/.test(q))return 'Places are available as one review task at a time in Write Reviews after you sign in. This website does not copy Google Maps reviews.';
- return 'I do not have an answer for that question yet. Try asking about “points”, “membership levels”, “reviews”, “referrals”, or “accounts”. I am an automated help assistant, not live human support.';
+ return 'I do not have an answer for that question yet. Try asking about “points”, “membership levels”, “reviews”, “referrals”, or “accounts”. You can also describe your issue here so the admin team can review it and reply in this chat.';
 }
 function helpOpen(open){helpPanel.classList.toggle('hidden',!open);helpPanel.setAttribute('aria-hidden',String(!open));helpLaunch.setAttribute('aria-expanded',String(open));if(open)document.getElementById('helpInput').focus();}
 helpLaunch.addEventListener('click',()=>helpOpen(helpPanel.classList.contains('hidden')));document.getElementById('helpClose').addEventListener('click',()=>helpOpen(false));
