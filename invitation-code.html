@@ -234,17 +234,19 @@ async function loadAdminSupport(){
 }
 async function loadAdminAccounts(){
  const host=$('adminAccounts');if(!host||!supabase)return;
- host.textContent='Loading member accounts…';
- const results=await Promise.all([
+ host.textContent='Loading member accounts and review totals…';
+ const [pr,lr,rr]=await Promise.all([
   supabase.from('profiles').select('id,email,full_name,role,referral_code,referred_by,created_at').order('created_at',{ascending:false}).limit(1000),
-  supabase.from('points_ledger').select('user_id,delta,reason,created_at').order('created_at',{ascending:false}).limit(5000)
+  supabase.from('points_ledger').select('user_id,delta,reason,created_at').order('created_at',{ascending:false}).limit(10000),
+  supabase.from('place_reviews').select('user_id,status,points_awarded').limit(10000)
  ]);
- const members=results[0].data,ledger=results[1].data;
- if(results[0].error||results[1].error){host.textContent='Could not load member accounts: '+(results[0].error||results[1].error).message;return;}
- const rows=members||[],entries=ledger||[];
- host.innerHTML=rows.length?'<div style="overflow-x:auto"><table><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Points</th><th>Joined</th><th>Details</th></tr></thead><tbody>'+rows.map(m=>{
-  const pts=entries.filter(x=>x.user_id===m.id).reduce((n,x)=>n+Number(x.delta),0);
-  return '<tr><td>'+escapeHtml(m.full_name||'—')+'</td><td>'+escapeHtml(m.email)+'</td><td>'+escapeHtml(m.role)+'</td><td>'+Math.max(0,pts).toLocaleString()+'</td><td>'+new Date(m.created_at).toLocaleDateString()+'</td><td><button class="btn line admin-view-member" type="button" data-member-id="'+escapeHtml(m.id)+'" style="padding:7px 10px">View account</button></td></tr>';
+ if(pr.error||lr.error||rr.error){host.textContent='Could not load admin overview: '+(pr.error||lr.error||rr.error).message;return;}
+ const rows=pr.data||[],entries=lr.data||[],reviews=rr.data||[];
+ const stats=new Map();
+ reviews.forEach(r=>{const v=stats.get(r.user_id)||{approved:0,pending:0,rejected:0,awarded:0};if(v[r.status]!==undefined)v[r.status]++;v.awarded+=Number(r.points_awarded||0);stats.set(r.user_id,v);});
+ host.innerHTML=rows.length?'<div class="status ok">Member directory · '+rows.length+' accounts loaded · '+reviews.length+' submitted reviews</div><div style="overflow-x:auto"><table><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Balance</th><th>Approved</th><th>Pending</th><th>Rejected</th><th>Review points</th><th>Joined</th><th>Details</th></tr></thead><tbody>'+rows.map(m=>{
+  const pts=entries.filter(x=>x.user_id===m.id).reduce((n,x)=>n+Number(x.delta),0),v=stats.get(m.id)||{approved:0,pending:0,rejected:0,awarded:0};
+  return '<tr><td>'+escapeHtml(m.full_name||'—')+'</td><td>'+escapeHtml(m.email)+'</td><td>'+escapeHtml(m.role)+'</td><td>'+Math.max(0,pts).toLocaleString()+'</td><td>'+v.approved+'</td><td>'+v.pending+'</td><td>'+v.rejected+'</td><td>'+v.awarded.toLocaleString()+'</td><td>'+new Date(m.created_at).toLocaleDateString()+'</td><td><button class="btn line admin-view-member" type="button" data-member-id="'+escapeHtml(m.id)+'" style="padding:7px 10px">View account</button></td></tr>';
  }).join('')+'</tbody></table></div>':'No member accounts found.';
  window.adminMemberCache={members:rows,ledger:entries};
  host.querySelectorAll('.admin-view-member').forEach(b=>b.addEventListener('click',()=>window.viewAdminMember(b.dataset.memberId)));
@@ -253,16 +255,34 @@ window.viewAdminMember=async id=>{
  const host=$('adminMemberDetails'),cache=window.adminMemberCache;if(!host||!cache)return;
  const m=cache.members.find(x=>x.id===id);if(!m)return;
  const entries=cache.ledger.filter(x=>x.user_id===id);
- const result=await supabase.from('place_reviews').select('place_name,rating,title,review,status,created_at').eq('user_id',id).order('created_at',{ascending:false}).limit(200);
- const reviews=result.data,balance=entries.reduce((n,x)=>n+Number(x.delta),0),lifetime=entries.reduce((n,x)=>n+Math.max(0,Number(x.delta)),0);
- host.innerHTML='<div class="adminbox"><h3>Member account details</h3><button type="button" class="btn line" id="closeAdminMember">Close</button><p><b>Name:</b> '+escapeHtml(m.full_name||'—')+'</p><p><b>Email:</b> '+escapeHtml(m.email)+'</p><p><b>Account ID:</b> '+escapeHtml(m.id)+'</p><p><b>Role:</b> '+escapeHtml(m.role)+'</p><p><b>Joined:</b> '+new Date(m.created_at).toLocaleString()+'</p><p><b>Referral code:</b> '+escapeHtml(m.referral_code||'None')+'</p><p><b>Referred by:</b> '+escapeHtml(m.referred_by||'None')+'</p><p><b>Current points:</b> '+Math.max(0,balance).toLocaleString()+'</p><p><b>Positive points earned:</b> '+lifetime.toLocaleString()+'</p><h4>Points history</h4>'+(entries.length?'<table><thead><tr><th>Date</th><th>Change</th><th>Reason</th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleString()+'</td><td>'+(x.delta>0?'+':'')+Number(x.delta).toLocaleString()+'</td><td>'+escapeHtml(x.reason)+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No points activity.</p>')+'<h4>Submitted reviews</h4>'+(result.error?'<p class="muted">Could not load reviews: '+escapeHtml(result.error.message)+'</p>':reviews&&reviews.length?reviews.map(x=>'<div class="reviewItem"><b>'+escapeHtml(x.place_name)+' · '+Number(x.rating)+'/5</b><p><b>'+escapeHtml(x.title)+'</b></p><p>'+escapeHtml(x.review)+'</p><small class="muted">'+escapeHtml(x.status)+' · '+new Date(x.created_at).toLocaleString()+'</small></div>').join(''):'<p class="muted">No submitted reviews.</p>')+'</div>';
+ const result=await supabase.from('place_reviews').select('place_name,rating,title,review,status,points_awarded,reviewed_at,created_at').eq('user_id',id).order('created_at',{ascending:false}).limit(1000);
+ const reviews=result.data||[],balance=entries.reduce((n,x)=>n+Number(x.delta),0),lifetime=entries.reduce((n,x)=>n+Math.max(0,Number(x.delta)),0);
+ const approved=reviews.filter(x=>x.status==='approved').length,pending=reviews.filter(x=>x.status==='pending').length,rejected=reviews.filter(x=>x.status==='rejected').length,reviewPoints=reviews.reduce((n,x)=>n+Number(x.points_awarded||0),0);
+ host.innerHTML='<div class="adminbox"><h3>Complete member account details</h3><button type="button" class="btn line" id="closeAdminMember">Close</button><p><b>Name:</b> '+escapeHtml(m.full_name||'—')+'</p><p><b>Email:</b> '+escapeHtml(m.email)+'</p><p><b>Account ID:</b> '+escapeHtml(m.id)+'</p><p><b>Role:</b> '+escapeHtml(m.role)+'</p><p><b>Joined:</b> '+new Date(m.created_at).toLocaleString()+'</p><p><b>Referral code:</b> '+escapeHtml(m.referral_code||'None')+'</p><p><b>Referred by:</b> '+escapeHtml(m.referred_by||'None')+'</p><p><b>Current points:</b> '+Math.max(0,balance).toLocaleString()+'</p><p><b>Positive points earned (all sources):</b> '+lifetime.toLocaleString()+'</p><div class="status">Reviews: '+approved+' approved · '+pending+' pending · '+rejected+' rejected · '+reviewPoints.toLocaleString()+' review points awarded</div><h4>Points history</h4>'+(entries.length?'<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Change</th><th>Reason</th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleString()+'</td><td>'+(x.delta>0?'+':'')+Number(x.delta).toLocaleString()+'</td><td>'+escapeHtml(x.reason)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No points activity.</p>')+'<h4>All submitted reviews</h4>'+(result.error?'<p class="muted">Could not load reviews: '+escapeHtml(result.error.message)+'</p>':reviews.length?reviews.map(x=>'<div class="reviewItem"><b>'+escapeHtml(x.place_name)+' · '+Number(x.rating)+'/5</b><p><b>'+escapeHtml(x.title)+'</b></p><p>'+escapeHtml(x.review)+'</p><p><b>Status:</b> '+escapeHtml(x.status)+' · <b>Points awarded:</b> '+Number(x.points_awarded||0).toLocaleString()+'</p><small class="muted">Submitted: '+new Date(x.created_at).toLocaleString()+(x.reviewed_at?' · Checked: '+new Date(x.reviewed_at).toLocaleString():' · Not checked yet')+'</small></div>').join(''):'<p class="muted">No submitted reviews.</p>')+'</div>';
  $('closeAdminMember').addEventListener('click',()=>{host.innerHTML='';});
 };
 async function loadAdminPlaceReviews(){
  const host=$('adminPlaceReviewList');if(!host||!supabase)return;
- const {data,error}=await supabase.from('place_reviews').select('id,place_id,place_name,user_id,rating,title,review,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(100);
- if(error){host.textContent='Could not load reviews: '+error.message;return;}
- host.innerHTML=data?.length?data.map(x=>'<div class="placeAdminReview"><b>'+escapeHtml(x.place_name)+' · '+('★'.repeat(Number(x.rating)))+'</b><p><strong>'+escapeHtml(x.title)+'</strong></p><p>'+escapeHtml(x.review)+'</p><small class="muted">Member: '+escapeHtml(x.user_id.slice(0,8))+' · '+new Date(x.created_at).toLocaleString()+'</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input type="number" id="place-points-'+x.id+'" min="1" max="100000" step="1" value="10" style="width:100px;padding:9px;border:1px solid #dce5dc;border-radius:8px" aria-label="Points to award"><button class="btn dark" type="button" onclick="moderatePlaceReview(\''+x.id+'\',\'approved\')">Approve & award points</button><button class="btn line" type="button" onclick="moderatePlaceReview(\''+x.id+'\',\'rejected\')">Reject</button></div></div>').join(''):'No pending place reviews.';
+ host.textContent='Loading every submitted review…';
+ const [rv,pr]=await Promise.all([
+  supabase.from('place_reviews').select('id,place_id,place_name,user_id,rating,title,review,status,points_awarded,reviewed_by,reviewed_at,created_at').order('created_at',{ascending:false}).limit(2000),
+  supabase.from('profiles').select('id,email,full_name').limit(2000)
+ ]);
+ if(rv.error||pr.error){host.textContent='Could not load reviews: '+(rv.error||pr.error).message;return;}
+ const rows=rv.data||[],profiles=new Map((pr.data||[]).map(p=>[p.id,p]));
+ const counts={pending:0,approved:0,rejected:0};rows.forEach(x=>{if(counts[x.status]!==undefined)counts[x.status]++;});
+ host.innerHTML='<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0"><div class="card"><b>Pending</b><h2>'+counts.pending+'</h2></div><div class="card"><b>Approved</b><h2>'+counts.approved+'</h2></div><div class="card"><b>Rejected</b><h2>'+counts.rejected+'</h2></div></div><div class="placeTools"><input id="adminReviewSearch" type="search" placeholder="Search member, email or place…"><select id="adminReviewStatus" aria-label="Filter reviews by status"><option value="all">All review statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div><div id="adminReviewRows"></div>';
+ const output=$('adminReviewRows'),search=$('adminReviewSearch'),filter=$('adminReviewStatus');
+ const render=()=>{
+  const q=search.value.trim().toLowerCase(),st=filter.value;
+  const selected=rows.filter(x=>{const p=profiles.get(x.user_id)||{},hay=[x.place_name,x.title,x.review,p.email,p.full_name,x.user_id].join(' ').toLowerCase();return (st==='all'||x.status===st)&&(!q||hay.includes(q));});
+  output.innerHTML=selected.length?selected.map(x=>{
+   const p=profiles.get(x.user_id)||{},statusClass=x.status==='approved'?'ok':x.status==='rejected'?'error':'';
+   return '<article class="placeAdminReview"><div class="dashTop"><b>'+escapeHtml(x.place_name)+' · '+Number(x.rating)+'/5</b><span class="pill">'+escapeHtml(x.status.toUpperCase())+'</span></div><p><strong>'+escapeHtml(x.title)+'</strong></p><p>'+escapeHtml(x.review)+'</p><small class="muted">Member: '+escapeHtml(p.full_name||'Member')+' · '+escapeHtml(p.email||x.user_id)+' · Submitted: '+new Date(x.created_at).toLocaleString()+'</small><div class="status '+statusClass+'">Status: '+escapeHtml(x.status)+' · Points awarded: '+Number(x.points_awarded||0).toLocaleString()+(x.reviewed_at?' · Checked: '+new Date(x.reviewed_at).toLocaleString():' · Awaiting admin review')+'</div>'+(x.status==='pending'?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input type="number" id="place-points-'+x.id+'" min="1" max="100000" step="1" value="10" style="width:100px;padding:9px;border:1px solid #dce5dc;border-radius:8px" aria-label="Points to award"><button class="btn dark admin-review-action" data-review-id="'+x.id+'" data-decision="approved" type="button">Approve & award points</button><button class="btn line admin-review-action" data-review-id="'+x.id+'" data-decision="rejected" type="button">Reject review</button></div>':'')+'</article>';
+  }).join(''):'<div class="status">No reviews match this filter.</div>';
+  output.querySelectorAll('.admin-review-action').forEach(b=>b.addEventListener('click',()=>window.moderatePlaceReview(b.dataset.reviewId,b.dataset.decision)));
+ };
+ search.addEventListener('input',render);filter.addEventListener('change',render);render();
 }
 window.moderatePlaceReview=async(id,decision)=>{
  try{const points=decision==='approved'?Number($('place-points-'+id)?.value):0;
@@ -404,16 +424,11 @@ document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',a
 setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSupportConversation();if(currentUser&&!$('adminArea').classList.contains('hidden'))loadAdminSupport();},15000);
 </script><script>
 (function(){
- const route="invitation-code", target="invitation";
- const run=async()=>{
-  if(route==="customer-service"){if(window.helpOpen)window.helpOpen(true);return;}
-  if(route==="start-optimization"){if(window.openMemberArea)await window.openMemberArea("write-reviews");return;}
-  if(window.openMemberArea)await window.openMemberArea(target);
- };
- if(typeof window.refresh==="function"){
-  const original=window.refresh;
-  window.refresh=async function(){await original();await run();};
-  window.refresh();
- } else {setTimeout(run,800);}
+ const route="invitation-code",target="invitation";
+ const run=async()=>{if(window.openMemberArea)await window.openMemberArea(target);};
+ const signedIn=document.getElementById("signedIn");
+ if(signedIn&&window.MutationObserver){const observer=new MutationObserver(()=>{if(!signedIn.classList.contains("hidden"))run();});observer.observe(signedIn,{attributes:true,attributeFilter:["class"]});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+ window.addEventListener("pageshow",run);
 })();
 </script></body></html>
