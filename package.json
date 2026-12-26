@@ -1,11 +1,9 @@
 {
   "name": "tripadvisor-rewards-independent",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Independent community rewards platform",
-  "dependencies": {
-    "@netlify/database": "latest",
-    "@netlify/identity": "latest",
-    "@netlify/functions": "^5.2.0"
+  "description": "Independent rewards site deployed as static files to GitHub Pages",
+  "scripts": {
+    "check": "node --check supabase-config.js"
   }
 }
