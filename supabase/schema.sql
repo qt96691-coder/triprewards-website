@@ -1,3 +1,6 @@
+-- NOTICE: Partial historical schema snapshot only. This is NOT a complete
+-- fresh-project bootstrap. The live Supabase database was provisioned through
+-- migration history; do not run this file by itself on a new project.
 -- TripAdvisor Rewards: independent community rewards project.
 -- Applied to the connected Supabase project on 2026-12-26.
 create extension if not exists pgcrypto;
@@ -6,7 +9,9 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
   full_name text,
-  role text not null default 'member' check (role in ('member','admin')),\n  referral_code text unique,\n  referred_by uuid references public.profiles(id) on delete set null,
+  role text not null default 'member' check (role in ('member','admin')),
+  referral_code text unique,
+  referred_by uuid references public.profiles(id) on delete set null,
   created_at timestamptz not null default now()
 );
 create table if not exists public.points_ledger (
