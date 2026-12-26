@@ -45,7 +45,7 @@ async function loadPlaces(){
 }
 async function loadReviewQueue(){
  const host=$('reviewQueue');if(!host)return;
- if(!currentUser){host.innerHTML='<div class="status">Write Reviews use karne ke liye pehle sign in karein.</div>';return;}
+ if(!currentUser){host.innerHTML='<div class="status">Please sign in to use Write Reviews.</div>';return;}
  if(!places.length){host.innerHTML='<div class="status">Loading places…</div>';return;}
  host.innerHTML='<div class="status">Aapki next review jagah check ho rahi hai…</div>';
  const {data,error}=await supabase.from('place_reviews').select('place_id,status').eq('user_id',currentUser.id);
@@ -61,7 +61,7 @@ window.submitNextReview=async(event,id)=>{
  const p=places.find(x=>x.id===id);if(!p)throw new Error('Place not found.');
  const rating=Number($('nextReviewStars').value),title=$('nextReviewTitle').value.trim(),review=$('nextReviewText').value.trim();
  const {error}=await supabase.from('place_reviews').insert({place_id:id,place_name:p.name,user_id:user.id,rating,title,review,status:'pending'});
- if(error){if(error.code==='23505')throw new Error('Is place ka review pehle submit ho chuka hai.');throw error;}
+ if(error){if(error.code==='23505')throw new Error('You have already submitted a review for this place.');throw error;}
  await loadReviewQueue();
  }catch(e){if(status)status.textContent=e.message||'Review submit nahi ho saka.';}
 };
@@ -142,7 +142,7 @@ async function refresh(){
  try{
   const {data:{user},error:authError}=await supabase.auth.getUser();
   if(authError)throw authError;
-  currentUser=user;applyAuthChrome(user);if(user)await loadReviewQueue();else if($('reviewQueue'))$('reviewQueue').innerHTML='<div class="status">Write Reviews use karne ke liye pehle sign in karein.</div>';
+  currentUser=user;applyAuthChrome(user);if(user)await loadReviewQueue();else if($('reviewQueue'))$('reviewQueue').innerHTML='<div class="status">Please sign in to use Write Reviews.</div>';
   if(!user){$('signedOut').classList.remove('hidden');$('signedIn').classList.add('hidden');return;}
   $('signedOut').classList.add('hidden');$('signedIn').classList.remove('hidden');
   $('userEmail').textContent=user.email||'';$('welcome').textContent='Welcome to your dashboard';
