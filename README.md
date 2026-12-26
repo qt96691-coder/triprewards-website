@@ -15,7 +15,7 @@ In GitHub, open **Settings → Pages** and set **Build and deployment → Source
 GitHub Pages is static hosting; it cannot run a database or server-side functions. Supabase provides authentication and PostgreSQL.
 
 1. Connect/create a Supabase project.
-2. The connected production database is already provisioned. **Do not run `supabase/schema.sql` as a fresh-project bootstrap**: it is a partial historical snapshot, not the complete current schema. The latest admin-permissions fix is recorded in `supabase/migrations/20261226000000_secure_admin_reward_actions_and_index_referrals.sql`. A full fresh-project schema export is not included in this repository yet.
+2. The connected production database is already provisioned. **Do not run `supabase/schema.sql` as a fresh-project bootstrap**: it is a partial historical snapshot, not the complete current schema. The latest admin-permissions fix is recorded in `supabase/migrations/20261226095616_secure_admin_reward_actions_and_index_referrals.sql`. A full fresh-project schema export is not included in this repository yet.
 3. Set the Project URL and anon/publishable key in the root `supabase-config.js` file.
 4. In Supabase Authentication settings, add `https://qt96691-coder.github.io` to allowed site URLs and `https://qt96691-coder.github.io/triprewards-website/` to redirect URLs.
 5. Register the initial administrator using the admin email configured in `supabase/schema.sql`. Confirm the email before signing in.
