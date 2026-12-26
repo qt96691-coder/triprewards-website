@@ -45,6 +45,13 @@ window.openMemberArea=async(target)=>{
  const area=document.getElementById('account'),reviewSection=document.getElementById('write-reviews'),memberPages=document.getElementById('memberPages');
  if(!area)return;
  area.classList.remove('hidden');
+ if(!currentUser&&(target==='write-reviews'||target==='membership')){
+  reviewSection?.classList.add('hidden');
+  memberPages?.classList.add('hidden');
+  message('authStatus','Pehle sign in karein; phir '+(target==='write-reviews'?'Start Optimization':'Membership')+' khol sakte hain.');
+  requestAnimationFrame(()=>area.scrollIntoView({behavior:'smooth',block:'start'}));
+  return;
+ }
  reviewSection?.classList.toggle('hidden',target!=='write-reviews');
  if(target==='write-reviews'){
   memberPages?.classList.add('hidden');
