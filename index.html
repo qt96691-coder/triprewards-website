@@ -388,7 +388,7 @@ window.reviewReferral=async(id,decision)=>{
   await refresh();
  }catch(e){message('adminStatus',e.message||'Could not update the referral.',true);}
 };
-window.signOut=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){message('authStatus',error.message,true);return;}location.reload();};
+window.signOut=async()=>{if(!supabase)return;try{const {error}=await supabase.auth.signOut();if(error)throw error;currentUser=null;applyAuthChrome(null);$('signedIn')?.classList.add('hidden');$('signedOut')?.classList.remove('hidden');$('memberHomeSummary')?.classList.add('hidden');$('balance')&&($('balance').textContent='0');$('heroPoints')&&($('heroPoints').textContent='—');$('history')&&($('history').innerHTML='Please sign in to view your points history.');await window.openMemberArea('account');window.switchMode('login');}catch(e){message('authStatus',e.message||'Could not sign out. Please try again.',true);}};
 function renderTier(reviewCount){
  const tiers=[{name:'Silver',icon:'🥈',min:0,next:31,perk:'Standard points on approved contributions and a Silver badge.'},{name:'Gold',icon:'🥇',min:31,next:50,perk:'1.10× eligible contribution points, Gold badge and early activity access.'},{name:'Platinum',icon:'💠',min:50,next:80,perk:'1.25× eligible contribution points, Platinum badge and priority review.'},{name:'Diamond',icon:'💎',min:80,next:null,perk:'1.50× eligible contribution points, Diamond badge, priority support and exclusive activities.'}];
  const t=[...tiers].reverse().find(x=>reviewCount>=x.min)||tiers[0], n=tiers[tiers.indexOf(t)+1];
