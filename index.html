@@ -94,7 +94,7 @@ function message(id,text,error=false){$(id).textContent=text;$(id).className='st
 function setupNotice(){
  if(!configured){message('authStatus','Backend setup pending: connect Supabase, run supabase/schema.sql, then add your Supabase Project URL and anon key in supabase-config.js.',true);$('authSubmit').disabled=true;}
 }
-window.switchMode=m=>{mode=m;$('loginTab').classList.toggle('active',m==='login');$('signupTab').classList.toggle('active',m==='signup');$('formTitle').textContent=m==='login'?'Welcome back':'Join the community';$('authSubmit').textContent=m==='login'?'Sign in securely':'Create account';$('password').autocomplete=m==='login'?'current-password':'new-password';$('referralField').classList.toggle('hidden',m!=='signup');};
+window.switchMode=m=>{mode=m;$('loginTab').classList.toggle('active',m==='login');$('signupTab').classList.toggle('active',m==='signup');$('formTitle').textContent=m==='login'?'Welcome back':'Join the community';$('authSubmit').textContent=m==='login'?'Sign in securely':'Create account';$('password').autocomplete=m==='login'?'current-password':'new-password';$('referralField').classList.toggle('hidden',m!=='signup');if(m==='signup'&&!$('referralCode').value){$('referralCode').value=new URLSearchParams(location.search).get('ref')||'';}};
 
 window.reviewReferral=async(id,decision)=>{
  try{
