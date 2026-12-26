@@ -120,7 +120,8 @@ const config = window.TRIP_REWARDS_SUPABASE || {};
 const configured = config.url && config.anonKey &&
   !config.url.includes('YOUR-PROJECT-REF') && !config.anonKey.includes('YOUR_SUPABASE');
 const supabase = configured ? createClient(config.url, config.anonKey) : null;
-let mode='login', currentUser=null;\n
+let mode='login', currentUser=null;
+
 // Admin-managed currency estimate configuration. Points are not cash.
 let currencySettings={enabled:true,default_currency:'USD',usd_per_point:1,rate_mode:'live',manual_usd_eur_rate:0.9346},currencyLiveRate=null,currencyRateDate='';
 async function getCurrencyRate(){if(currencySettings.rate_mode==='manual')return Number(currencySettings.manual_usd_eur_rate)||0.9346;try{const r=await fetch('https://api.frankfurter.app/latest?from=USD&to=EUR',{cache:'no-store'});if(!r.ok)throw Error('Rate service unavailable');const d=await r.json(),v=Number(d?.rates?.EUR);if(!(v>0))throw Error('Invalid rate');currencyLiveRate=v;currencyRateDate=d.date||'';return v;}catch(e){return currencyLiveRate||Number(currencySettings.manual_usd_eur_rate)||0.9346;}}
