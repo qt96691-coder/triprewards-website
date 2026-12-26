@@ -78,3 +78,16 @@ revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated;
 revoke all on function public.admin_adjust_points(uuid,integer,text) from public, anon;
 grant execute on function public.admin_adjust_points(uuid,integer,text) to authenticated;
+
+-- Admin-controlled referral approvals. No referral points are automatic.
+create table if not exists public.referral_reviews (
+ id uuid primary key default gen_random_uuid(),
+ referrer_id uuid not null references public.profiles(id) on delete cascade,
+ referred_user_id uuid not null unique references public.profiles(id) on delete cascade,
+ status text not null default 'pending' check(status in ('pending','approved','rejected')),
+ points_awarded integer not null default 0 check(points_awarded>=0),
+ reviewed_by uuid references public.profiles(id), reviewed_at timestamptz, created_at timestamptz not null default now()
+);
+alter table public.referral_reviews enable row level security;
+create policy "Admins manage referral reviews" on public.referral_reviews for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "Members view own referral reviews" on public.referral_reviews for select to authenticated using (referrer_id=(select auth.uid()));
