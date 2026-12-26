@@ -462,7 +462,7 @@ $('adminForm').addEventListener('submit',async e=>{
   message('adminStatus','Points updated and recorded in the audit ledger.');$('adminForm').reset();await refresh();
  }catch(e){message('adminStatus',e.message||'Could not update points.',true);}
 });
-if(supabase){supabase.auth.onAuthStateChange(()=>{refresh();});const page=document.body.dataset.page||'home';if(page==='home'||page==='start-optimization')loadPlaces();refresh();}else{setupNotice();if(document.body.dataset.page==='home'||document.body.dataset.page==='start-optimization')$('placeGrid').innerHTML='<div class="status">Places database is not connected yet.</div>';}
+if(supabase){supabase.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;setTimeout(()=>{refresh();},0);});const page=document.body.dataset.page||'home';if(page==='home'||page==='start-optimization')loadPlaces();refresh();}else{setupNotice();if(document.body.dataset.page==='home'||document.body.dataset.page==='start-optimization')$('placeGrid').innerHTML='<div class="status">Places database is not connected yet.</div>';}
 
 // Simple built-in FAQ chatbot. It does not access private account data.
 
