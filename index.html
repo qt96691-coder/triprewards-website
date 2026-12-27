@@ -574,8 +574,8 @@ function helpAnswer(raw){const q=raw.toLowerCase();
 function helpOpen(open){helpPanel.classList.toggle('hidden',!open);helpPanel.setAttribute('aria-hidden',String(!open));helpLaunch.setAttribute('aria-expanded',String(open));if(open)document.getElementById('helpInput').focus();}
 window.openFinanceHelp=async(kind)=>{
  const isDeposit=kind==='deposit';
- await window.openMemberArea(isDeposit?'deposit':'withdrawal');
  const input=document.getElementById('helpInput');
+ if(!input||!helpPanel){throw new Error('Chatbot is not available on this page.');}
  input.value=isDeposit?'I need help with the deposit policy and current status.':'I need help with the withdrawal policy and current status.';
  helpOpen(true);
  input.focus();
