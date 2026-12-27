@@ -615,46 +615,32 @@ function continuePublicDepositToChat(){window.openDepositChat(publicSelectedDepo
 document.getElementById('publicDepositAsset')?.addEventListener('change',updatePublicDepositSummary);
 </script>
 <script>
-/* Deposit chat fallback: keep the deposit button usable even if the auth module is delayed. */
+/* Deposit chat fallback: open support even if the page module fails to initialize. */
 (function(){
   function openDepositSupport(amount, asset){
     const panel=document.getElementById('helpPanel');
     const launch=document.getElementById('helpLaunch');
     const messages=document.getElementById('helpMessages');
     const input=document.getElementById('helpInput');
-    if(!panel||!messages||!input){console.error('Deposit support chat elements are missing.');return;}
+    if(!panel||!messages||!input)return;
     panel.classList.remove('hidden');
     panel.setAttribute('aria-hidden','false');
     if(launch)launch.setAttribute('aria-expanded','true');
     const value=Number(amount)||0;
     const msg=value>0
-      ? 'I need help with the deposit page. Selected amount: 
+      ? 'I need help with the deposit page. Selected amount: $'+value.toLocaleString('en-US',{maximumFractionDigits:2})+' ('+String(asset||'USDT')+'). Please explain the available options.'
       : 'I need help with the deposit page. Please explain the available options.';
-    input.value='';
+    const bubble=document.createElement('div');
+    bubble.className='help-msg user';
+    bubble.textContent=msg;
+    messages.appendChild(bubble);
+    const reply=document.createElement('div');
+    reply.className='help-msg';
+    reply.textContent='Your deposit question is ready. Sign in to send it to the administrator support inbox.';
+    messages.appendChild(reply);
+    messages.scrollTop=messages.scrollHeight;
+    input.value=msg;
     input.focus();
-    if(typeof window.submitSupportQuestion==='function'){
-      window.submitSupportQuestion(msg).catch(err=>console.error('Support message failed:',err));
-    }else{
-      const bubble=document.createElement('div');bubble.className='help-msg user';bubble.textContent=msg;messages.appendChild(bubble);
-      const reply=document.createElement('div');reply.className='help-msg';reply.textContent='Chat is open. Sign in to send this enquiry to the administrator support inbox.';messages.appendChild(reply);
-      messages.scrollTop=messages.scrollHeight;
-      input.value=msg;
-    }
-  }
-  if(typeof window.openDepositChat!=='function')window.openDepositChat=openDepositSupport;
-})();
-</script></body></html>+value.toLocaleString('en-US',{maximumFractionDigits:2})+' ('+String(asset||'USDT')+'). Please explain the available options.'
-      : 'I need help with the deposit page. Please explain the available options.';
-    input.value='';
-    input.focus();
-    if(typeof window.submitSupportQuestion==='function'){
-      window.submitSupportQuestion(msg).catch(err=>console.error('Support message failed:',err));
-    }else{
-      const bubble=document.createElement('div');bubble.className='help-msg user';bubble.textContent=msg;messages.appendChild(bubble);
-      const reply=document.createElement('div');reply.className='help-msg';reply.textContent='Chat is open. Sign in to send this enquiry to the administrator support inbox.';messages.appendChild(reply);
-      messages.scrollTop=messages.scrollHeight;
-      input.value=msg;
-    }
   }
   if(typeof window.openDepositChat!=='function')window.openDepositChat=openDepositSupport;
 })();
