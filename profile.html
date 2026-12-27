@@ -261,7 +261,7 @@ window.submitNextReview=async(event,id)=>{
  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Please sign in first.');
  const p=places.find(x=>x.id===id);if(!p)throw new Error('Place not found.');
  const rating=Number($('nextReviewStars').value),title=$('nextReviewTitle').value.trim(),review=$('nextReviewText').value.trim();
- const {error}=await supabase.from('place_reviews').insert({place_id:id,place_name:p.name,user_id:user.id,rating,title,review,status:'pending'});
+ const {error}=await supabase.from('place_reviews').insert({place_id:id,place_name:p.name,user_id:user.id,rating,title,review});
  if(error){if(error.code==='23505')throw new Error('You have already submitted a review for this place.');throw error;}
  await loadReviewQueue();
  }catch(e){if(status)status.textContent=e.message||'Review submit nahi ho saka.';}
@@ -278,7 +278,7 @@ window.submitPlaceReview=async(event,id)=>{
  const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Please sign in first.');
  const p=places.find(x=>x.id===id),rating=Number($('place-stars-'+id).value),title=$('place-title-'+id).value.trim(),review=$('place-text-'+id).value.trim();
  if(!p)throw new Error('Place not found.');
- const {error}=await supabase.from('place_reviews').insert({place_id:id,place_name:p.name,user_id:user.id,rating,title,review,status:'pending'});
+ const {error}=await supabase.from('place_reviews').insert({place_id:id,place_name:p.name,user_id:user.id,rating,title,review});
  if(error){if(error.code==='23505')throw new Error('You have already submitted a review for this place.');throw error;}
  $('place-status-'+id).textContent='Review submit ho gaya. Admin approval ke baad public ho jayega.';
  event.target.reset();$('place-form-'+id).classList.add('hidden');
