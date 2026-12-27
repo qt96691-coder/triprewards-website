@@ -571,7 +571,7 @@ setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSup
  window.addEventListener("pageshow",run);
 })();
 </script><script>
-let selectedDepositValue=0;
+var selectedDepositValue=0;
 function selectDepositAmount(value,button){
  selectedDepositValue=value;
  document.querySelectorAll('.deposit-amount').forEach(b=>b.classList.remove('active'));
@@ -604,7 +604,7 @@ function continueDepositToChat(){window.openDepositChat(selectedDepositValue,doc
 
 document.getElementById('depositAsset')?.addEventListener('change',updateDepositSummary);
 </script><script>
-let publicSelectedDepositValue=0;
+var publicSelectedDepositValue=0;
 function selectPublicDepositAmount(value,button){publicSelectedDepositValue=value;document.querySelectorAll('#publicDepositPreview .deposit-amount').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('publicCustomDepositWrap').classList.add('hidden');document.getElementById('publicCustomDepositAmount').value='';updatePublicDepositSummary();}
 function selectPublicCustomDeposit(button){document.querySelectorAll('#publicDepositPreview .deposit-amount').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('publicCustomDepositWrap').classList.remove('hidden');document.getElementById('publicCustomDepositAmount').focus();publicSelectedDepositValue=0;updatePublicDepositSummary();}
 function updatePublicCustomDeposit(){const v=Number(document.getElementById('publicCustomDepositAmount').value);publicSelectedDepositValue=Number.isFinite(v)&&v>0?Math.min(v,100000):0;updatePublicDepositSummary();}
