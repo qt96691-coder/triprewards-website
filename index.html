@@ -329,10 +329,7 @@ async function submitSupportQuestion(q){
  const {error}=await supabase.from('support_messages').insert({user_id:currentUser.id,sender_id:currentUser.id,sender_role:'user',message:q});
  if(error){helpSay('Your message could not be sent. Please try again.');return;}
  helpSay(q,'user');
- const answer=helpAnswer(q);
- const saved=await supabase.from('support_messages').insert({user_id:currentUser.id,sender_id:currentUser.id,sender_role:'assistant',message:answer});
- if(saved.error)helpSay(answer);
- else helpSay(answer);
+ const answer=helpAnswer(q); helpSay(answer);
 }
 async function loadAdminSupport(){
  const host=$('adminSupportInbox');if(!host||!supabase||!currentUser)return;
