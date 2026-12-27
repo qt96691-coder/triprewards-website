@@ -117,68 +117,73 @@ body[data-page="withdrawal"] header .links{display:none!important}
 </div><div class="balance">YOUR POINTS<strong id="balance">0</strong><span class="muted" style="color:#c5d6cd">Points earned from approved activity</span></div><div class="panel" style="margin-top:18px"><h3>Points history</h3><div id="history" class="muted">Loading your transactions…</div><div id="adminArea" class="adminbox hidden"><h3>Administrator controls</h3><p class="muted">Manage member records and points. Every points change is recorded in the audit ledger.</p><div class="adminbox"><h3>Member accounts</h3><p class="muted">View every registered member, profile details, points history and submitted reviews.</p><div id="adminAccounts" class="muted">Loading member accounts…</div><div id="adminMemberDetails"></div></div><div class="adminbox" style="margin-top:18px"><h3>Chat Support Inbox</h3><p class="muted">Read member questions and reply directly. Members can see your replies in their chatbot.</p><div id="adminSupportStatus" class="status"></div><div id="adminSupportInbox" class="muted">Loading support messages…</div></div><form id="adminForm"><label class="field">Member account ID<select id="targetId" required><option value="">Select a member</option></select></label><label class="field">Points change (positive or negative)<input id="delta" type="number" required step="1" min="-100000" max="100000"></label><label class="field">Reason<input id="reason" required maxlength="240" placeholder="Reason for adjustment"></label><button class="btn dark" type="submit">Save points adjustment</button></form><div id="adminStatus" class="status"></div><div class="adminbox" id="adminCurrencySettings" style="margin-top:18px"><h3>Currency conversion settings</h3><p class="muted">Manage the estimate shown to every member. This does not enable cash withdrawals.</p><label class="field">Conversion display<select id="currencyEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label><label class="field">Default currency<select id="currencyDefault"><option value="USD">US Dollar (USD)</option><option value="EUR">Euro (EUR)</option></select></label><label class="field">USD estimate per point<input id="currencyUsdPerPoint" type="number" min="0.000001" max="1000000" step="0.01"></label><label class="field">Exchange rate mode<select id="currencyRateMode"><option value="live">Automatic live rate</option><option value="manual">Manual admin rate</option></select></label><label class="field">Manual EUR per 1 USD<input id="currencyManualRate" type="number" min="0.000001" max="10" step="0.000001"></label><div id="currencyAdminLiveRate" class="muted">Loading current settings…</div><button class="btn dark" id="saveCurrencySettings" type="button">Save conversion settings</button><div id="currencyAdminStatus" class="status" aria-live="polite"></div></div><div class="adminbox" style="margin-top:18px"><h3>Referral approvals</h3><p class="muted">Review each referral. Points are only awarded when you approve it and choose an amount.</p><div id="adminReferralList" class="muted">Loading referrals…</div><div class="adminbox"><h3>Place review moderation</h3><p class="muted">Approve genuine reviews and choose how many points to award. Approved reviews become visible to everyone.</p><div id="adminPlaceReviewList" class="muted">Loading place reviews…</div></div></div></div></div></div></div></section>
 <section id="withdrawal" class="memberPage">
 <style>
-#withdrawal .withdraw-wrap{max-width:760px;margin:0 auto}
-#withdrawal .withdraw-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 14px 38px rgba(20,55,38,.08)}
+#withdrawal .withdraw-wrap{max-width:780px;margin:0 auto}
+#withdrawal .withdraw-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 14px 38px rgba(20,55,38,.08)}
 #withdrawal .withdraw-eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:900;color:#718078;text-transform:uppercase}
 #withdrawal .withdraw-title{font-size:clamp(28px,4vw,36px);color:var(--green);margin:7px 0}
 #withdrawal .withdraw-sub{color:var(--muted);margin:0 0 20px}
-#withdrawal .withdraw-balance{background:linear-gradient(135deg,#123c32,#245d48);color:#fff;border-radius:17px;padding:20px;margin:18px 0}
-#withdrawal .withdraw-balance strong{display:block;color:#c9ef76;font-size:clamp(30px,6vw,38px);margin:5px 0}
-#withdrawal .withdraw-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
-#withdrawal .withdraw-tab{border:1px solid #dce5dc;border-radius:12px;background:#fff;color:#53655b;padding:13px 8px;font-size:12px;font-weight:850;cursor:pointer}
-#withdrawal .withdraw-tab.active{background:#123c32;color:#fff;border-color:#123c32}
-#withdrawal .withdraw-field{display:block;margin:15px 0;color:#506057;font-size:12px;font-weight:850;letter-spacing:.04em}
-#withdrawal .withdraw-field input{display:block;width:100%;box-sizing:border-box;padding:14px;border:1px solid #dce5dc;border-radius:11px;margin-top:7px;background:#fff;color:var(--ink);font:inherit}
-#withdrawal .withdraw-note{background:#f1f6ee;border:1px solid #dce8d9;border-radius:13px;padding:14px;color:#496052;font-size:13px;margin:15px 0}
-#withdrawal .withdraw-submit{width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;padding:15px;font-weight:850;font-size:14px;margin-top:10px;cursor:pointer}
+#withdrawal .demo-banner{display:flex;gap:12px;align-items:flex-start;background:#fff8e8;border:1px solid #f0dfb6;border-radius:14px;padding:14px;color:#73551b;font-size:13px;margin:18px 0 22px}
+#withdrawal .demo-banner b{display:block;margin-bottom:3px}
+#withdrawal .asset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 20px}
+#withdrawal .asset-option{border:1px solid #dfe7df;border-radius:16px;background:#fff;padding:17px 12px;text-align:left;color:var(--ink);cursor:pointer;transition:.15s}
+#withdrawal .asset-option:hover{border-color:#9ab79f;transform:translateY(-1px)}
+#withdrawal .asset-option.active{border:2px solid var(--green);background:#f1f7ef;padding:16px 11px;box-shadow:0 0 0 3px #123c3210}
+#withdrawal .asset-symbol{width:42px;height:42px;border-radius:14px;background:#edf3eb;display:grid;place-items:center;font-weight:900;color:var(--green);font-size:17px;margin-bottom:12px}
+#withdrawal .asset-option strong{display:block;font-size:14px;color:var(--green)}
+#withdrawal .asset-option small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+#withdrawal .asset-check{display:block;color:#3c7448;font-size:11px;font-weight:850;margin-top:10px;min-height:15px}
+#withdrawal .withdraw-note{background:#f1f6ee;border:1px solid #dce8d9;border-radius:13px;padding:14px;color:#496052;font-size:13px;margin:16px 0}
+#withdrawal .withdraw-submit{width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;padding:15px;font-weight:850;font-size:14px;margin-top:8px;cursor:pointer}
 #withdrawal .withdraw-submit:disabled{opacity:.6;cursor:wait}
 #withdrawal .withdraw-status{margin-top:12px}
-@media(max-width:430px){#withdrawal .withdraw-tabs{gap:6px}#withdrawal .withdraw-tab{font-size:11px;padding:11px 5px}}
+@media(max-width:560px){#withdrawal .asset-grid{grid-template-columns:1fr}#withdrawal .asset-option{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;padding:12px}#withdrawal .asset-option.active{padding:11px}#withdrawal .asset-symbol{grid-row:span 2;margin:0}#withdrawal .asset-option small{margin-top:2px}#withdrawal .asset-check{grid-column:2;margin-top:3px}}
 </style>
 <div class="withdraw-wrap"><div class="withdraw-card">
 <div class="withdraw-eyebrow">Member account</div>
-<h3 class="withdraw-title">Points & Account Support</h3>
-<p class="withdraw-sub">View your verified points balance and send a support request to the admin team.</p>
-<div class="withdraw-balance"><span style="font-size:12px;opacity:.88;font-weight:850;letter-spacing:.06em">AVAILABLE PROGRAMME POINTS</span><strong id="withdrawAvailablePoints">Sign in to view</strong><span style="font-size:12px;opacity:.85">Live total from your points activity ledger.</span></div>
-<div class="withdraw-eyebrow">Choose your support topic</div>
-<div class="withdraw-tabs" role="group" aria-label="Support topic">
-<button class="withdraw-tab active" type="button" data-support-type="balance">Balance review</button>
-<button class="withdraw-tab" type="button" data-support-type="points">Points question</button>
-<button class="withdraw-tab" type="button" data-support-type="account">Account help</button>
+<h3 class="withdraw-title">Withdrawal</h3>
+<p class="withdraw-sub">Choose the option you want to ask the admin team about.</p>
+<div class="demo-banner"><span aria-hidden="true">ⓘ</span><div><b>Website demo interface</b>This screen is for visual demonstration and support enquiries only. It does not collect wallet addresses or process payments or transfers.</div></div>
+<div class="withdraw-eyebrow">Select an option</div>
+<div class="asset-grid" role="group" aria-label="Demo withdrawal options">
+<button class="asset-option active" type="button" data-demo-asset="USDT · TRC20" aria-pressed="true"><span class="asset-symbol">₮</span><strong>USDT</strong><small>TRC20 network</small><span class="asset-check">✓ Selected</span></button>
+<button class="asset-option" type="button" data-demo-asset="USDT · ERC20" aria-pressed="false"><span class="asset-symbol">₮</span><strong>USDT</strong><small>ERC20 network</small><span class="asset-check"></span></button>
+<button class="asset-option" type="button" data-demo-asset="Bitcoin · BTC" aria-pressed="false"><span class="asset-symbol">₿</span><strong>Bitcoin</strong><small>BTC network</small><span class="asset-check"></span></button>
 </div>
-<label class="withdraw-field">POINTS AMOUNT TO DISCUSS<input id="withdrawRequestedPoints" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter points amount"></label>
-<div class="withdraw-note">This form sends a real support message to the Admin Support Inbox and opens the chatbot. Points are programme points, not cash. No money or cryptocurrency is transferred, and submitting this request does not deduct points.</div>
-<button class="withdraw-submit" id="withdrawContactSupport" type="button">Submit Request & Open Chatbot</button>
+<div class="withdraw-note">Your selection will be included in a message to the website chatbot so the admin team can explain the demo screen. No wallet information is requested.</div>
+<button class="withdraw-submit" id="withdrawContactSupport" type="button">Continue to Chatbot</button>
 <p class="status withdraw-status" id="withdrawSupportStatus" aria-live="polite"></p>
 </div></div>
 <script>
 (function(){
  const root=document.getElementById('withdrawal');
- if(!root||root.dataset.supportReady==='1')return;
- root.dataset.supportReady='1';
- let supportType='balance';
- const balanceSource=document.getElementById('balance');
- const display=root.querySelector('#withdrawAvailablePoints');
- const syncBalance=()=>{if(display&&balanceSource){const raw=(balanceSource.textContent||'').trim();const value=Number(raw.replace(/,/g,''));display.textContent=raw!==''&&Number.isFinite(value)?Math.max(0,Math.floor(value)).toLocaleString()+' points':'Sign in to view';}};
- syncBalance();
- if(balanceSource&&display)new MutationObserver(syncBalance).observe(balanceSource,{childList:true,characterData:true,subtree:true});
- root.querySelectorAll('[data-support-type]').forEach(tab=>tab.addEventListener('click',()=>{
-  supportType=tab.dataset.supportType;
-  root.querySelectorAll('[data-support-type]').forEach(x=>x.classList.toggle('active',x===tab));
+ if(!root||root.dataset.demoReady==='1')return;
+ root.dataset.demoReady='1';
+ let selectedAsset='USDT · TRC20';
+ const options=[...root.querySelectorAll('[data-demo-asset]')];
+ options.forEach(option=>option.addEventListener('click',()=>{
+  selectedAsset=option.dataset.demoAsset;
+  options.forEach(item=>{
+   const active=item===option;
+   item.classList.toggle('active',active);
+   item.setAttribute('aria-pressed',String(active));
+   const mark=item.querySelector('.asset-check');
+   if(mark)mark.textContent=active?'✓ Selected':'';
+  });
  }));
  root.querySelector('#withdrawContactSupport')?.addEventListener('click',async()=>{
   const status=root.querySelector('#withdrawSupportStatus');
   const button=root.querySelector('#withdrawContactSupport');
-  const requested=Number(root.querySelector('#withdrawRequestedPoints').value);
-  if(!Number.isInteger(requested)||requested<1){status.textContent='Enter a valid points amount first.';return;}
-  button.disabled=true;status.textContent='Sending your request to Customer Service…';
+  button.disabled=true;status.textContent='Opening chatbot…';
   try{
    if(typeof window.openFinanceHelp!=='function')throw new Error('Chatbot is still loading. Please try again.');
    await window.openFinanceHelp('withdrawal');
-   if(typeof window.sendWithdrawalSupportDetails!=='function')throw new Error('Please sign in first, then send your points enquiry.');
-   await window.sendWithdrawalSupportDetails(requested,supportType);
-   status.textContent='Your request was saved in the Admin Support Inbox.';
-  }catch(e){status.textContent=e.message||'Could not send your request. Please try again.';}
+   const input=document.getElementById('helpInput');
+   const form=document.getElementById('helpForm');
+   if(!input||!form)throw new Error('Chatbot is not available. Please try again.');
+   input.value='I selected the '+selectedAsset+' option on the withdrawal demo screen. Please explain the demo and current website policy.';
+   form.requestSubmit();
+   status.textContent='Your enquiry has been sent to the chatbot. The admin team can review it after you sign in.';
+  }catch(e){status.textContent=e.message||'Could not open the chatbot. Please try again.';}
   finally{button.disabled=false;}
  });
 })();
