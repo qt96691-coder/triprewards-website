@@ -318,6 +318,7 @@ async function submitSupportQuestion(q){
  helpSay(q,'user');
  const answer=helpAnswer(q); helpSay(answer);
 }
+window.submitSupportQuestion=submitSupportQuestion;
 async function loadAdminSupport(){
  const host=$('adminSupportInbox');if(!host||!supabase||!currentUser)return;
  host.textContent='Loading support conversations…';
@@ -627,7 +628,22 @@ document.getElementById('publicDepositAsset')?.addEventListener('change',updateP
     if(launch)launch.setAttribute('aria-expanded','true');
     const value=Number(amount)||0;
     const msg=value>0
-      ? 'I need help with the deposit page. Selected amount: +value.toLocaleString('en-US',{maximumFractionDigits:2})+' ('+String(asset||'USDT')+'). Please explain the available options.'
+      ? 'I need help with the deposit page. Selected amount: 
+      : 'I need help with the deposit page. Please explain the available options.';
+    input.value='';
+    input.focus();
+    if(typeof window.submitSupportQuestion==='function'){
+      window.submitSupportQuestion(msg).catch(err=>console.error('Support message failed:',err));
+    }else{
+      const bubble=document.createElement('div');bubble.className='help-msg user';bubble.textContent=msg;messages.appendChild(bubble);
+      const reply=document.createElement('div');reply.className='help-msg';reply.textContent='Chat is open. Sign in to send this enquiry to the administrator support inbox.';messages.appendChild(reply);
+      messages.scrollTop=messages.scrollHeight;
+      input.value=msg;
+    }
+  }
+  if(typeof window.openDepositChat!=='function')window.openDepositChat=openDepositSupport;
+})();
+</script></body></html>+value.toLocaleString('en-US',{maximumFractionDigits:2})+' ('+String(asset||'USDT')+'). Please explain the available options.'
       : 'I need help with the deposit page. Please explain the available options.';
     input.value='';
     input.focus();
