@@ -100,7 +100,7 @@ body[data-page="withdrawal"] #withdrawal,
 body[data-page="withdrawal-history"] #withdrawal-history,
 body[data-page="transaction-history"] #transaction-history{display:block!important}
 </style>
-<style id="hide-member-points-history">.balance,#history{display:none!important}.panel:has(> #history) > h3{display:none!important}</style></head>
+<style id="hide-member-points-history">.balance,#history{display:none!important}.panel:has(> #history) > h3{display:none!important}</style><style id="record-hide-account-summary">body[data-page="record"] #memberHomeSummary,body[data-page="record"] .member-overview,body[data-page="record"] #userEmail{display:none!important}</style></head>
 <body id="home">
 <header><div class="wrap nav"><button class="menuToggle hidden" id="menuToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">☰</button><a class="brand" href="#"><i>✦</i>TripAdvisor Rewards</a><nav class="links"><a href="#how">Website details</a><a href="#account" onclick="openMemberArea()">My account</a></nav><button class="btn" id="authCta" type="button" onclick="openMemberArea()">Sign in / Create account</button></div></header>
 <section id="memberHomeSummary" class="member-home-summary hidden"><div class="wrap member-home-grid"><article class="member-home-card"><div class="member-home-label">Your username</div><div class="member-home-value" id="homeUsername">Member</div><div class="member-home-note">Your account</div></article><article class="member-home-card"><div class="member-home-label">Points today</div><div class="member-home-value" id="homeDailyPoints">0</div><div class="member-home-note">Earned today</div></article><article class="member-home-card"><div class="member-home-label">Total points</div><div class="member-home-value" id="homeTotalPoints">0</div><div class="member-home-note">Current balance</div></article></div></section>
@@ -493,7 +493,7 @@ async function refresh(){
   const displayName=(profile.full_name||user.user_metadata?.full_name||user.email?.split('@')[0]||'Member').trim();
   $('dashboardUsername').textContent=displayName;$('dashboardEmail').textContent=user.email||'';
   $('dashboardDailyPoints').textContent=Math.floor(dailyPoints).toLocaleString();$('dashboardTotalPoints').textContent=pointTotal;
-  const homeSummary=$('memberHomeSummary');if(homeSummary){$('homeUsername').textContent=displayName;$('homeDailyPoints').textContent=Math.floor(dailyPoints).toLocaleString();$('homeTotalPoints').textContent=pointTotal;homeSummary.classList.remove('hidden');}
+  const homeSummary=$('memberHomeSummary');if(homeSummary){$('homeUsername').textContent=displayName;$('homeDailyPoints').textContent=Math.floor(dailyPoints).toLocaleString();$('homeTotalPoints').textContent=pointTotal;homeSummary.classList.toggle('hidden',document.body.dataset.page==='record');}
   $('balance').textContent=pointTotal;$('heroPoints').textContent=pointTotal;
   loadCurrencySettings().catch(e=>console.warn('Could not load currency settings:',e));
   const {count:approvedReviewCount,error:approvedReviewError}=await supabase.from('place_reviews').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('status','approved');
