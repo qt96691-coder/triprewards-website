@@ -24,13 +24,13 @@ Only the Supabase anon/publishable key belongs in the browser. **Never expose th
 
 ## Membership levels
 
-Levels use lifetime positive points:
-- Silver: 0–999
-- Gold: 1,000–2,999
-- Platinum: 3,000–6,999
-- Diamond: 7,000+
+Levels are based on the member's count of approved place reviews:
+- Silver: 0–30 approved reviews
+- Gold: 31–49 approved reviews
+- Platinum: 50–79 approved reviews
+- Diamond: 80+ approved reviews
 
-Tier multipliers and benefits are planned programme rules. They should only apply to eligible contributions after review. Points are not cash and do not guarantee payouts.
+Pending or rejected reviews do not count. Points are programme units, not cash; any displayed dollar equivalent is informational only and does not promise a payout.
 
 ## Security
 
