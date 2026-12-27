@@ -170,21 +170,20 @@ body[data-page="withdrawal"] header .links{display:none!important}
    if(mark)mark.textContent=active?'✓ Selected':'';
   });
  }));
- root.querySelector('#withdrawContactSupport')?.addEventListener('click',async()=>{
+ root.querySelector('#withdrawContactSupport')?.addEventListener('click',()=>{
   const status=root.querySelector('#withdrawSupportStatus');
-  const button=root.querySelector('#withdrawContactSupport');
-  button.disabled=true;status.textContent='Opening chatbot…';
-  try{
-   if(typeof window.openFinanceHelp!=='function')throw new Error('Chatbot is still loading. Please try again.');
-   await window.openFinanceHelp('withdrawal');
-   const input=document.getElementById('helpInput');
-   const form=document.getElementById('helpForm');
-   if(!input||!form)throw new Error('Chatbot is not available. Please try again.');
-   input.value='I selected the '+selectedAsset+' option on the withdrawal demo screen. Please explain the demo and current website policy.';
-   form.requestSubmit();
-   status.textContent='Your enquiry has been sent to the chatbot. The admin team can review it after you sign in.';
-  }catch(e){status.textContent=e.message||'Could not open the chatbot. Please try again.';}
-  finally{button.disabled=false;}
+  const panel=document.getElementById('helpPanel');
+  const launch=document.getElementById('helpLaunch');
+  const input=document.getElementById('helpInput');
+  if(!panel){status.textContent='Chatbot panel is missing on this page.';return;}
+  panel.classList.remove('hidden');
+  panel.setAttribute('aria-hidden','false');
+  launch?.setAttribute('aria-expanded','true');
+  if(input){
+   input.value='I need help understanding the withdrawal support options and current website policy.';
+   input.focus();
+  }
+  status.textContent='Chatbot opened. Sign in if asked, then press Send to contact support.';
  });
 })();
 </script>
