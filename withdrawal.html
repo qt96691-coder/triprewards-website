@@ -100,17 +100,57 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
 <section id="invitation" class="memberPage hidden"><h3>Invitation Code</h3><p class="muted">Share your invitation link with someone you know. Referrals are reviewed by an administrator before approval.</p><label class="field">Your referral code<input id="myReferralCode" readonly></label><label class="field">Your invitation link<input id="referralLink" readonly></label><button class="btn dark" type="button" onclick="copyReferralLink()">Copy invitation link</button><p class="muted" id="referralStatus"></p></section>
 <section id="record" class="memberPage hidden"><h3>My Review Record</h3><p class="muted">Your submitted reviews and their approval status.</p><div id="myReviewRecord">Loading review record…</div></section>
 <section id="deposit" class="memberPage hidden"><h3>Deposit Support</h3><div class="status">For deposit questions or assistance, contact administrator support through the chatbot. Real-money deposits and payment collection are not currently available. Never share bank details, card numbers, passwords, or one-time verification codes in chat.</div><button class="btn dark" type="button" onclick="openFinanceHelp('deposit')">Open Deposit Support Chat</button></section>
-<section id="withdrawal" class="memberPage hidden"><h3>Withdrawal & Currency Estimate</h3>
-<div class="panel" id="withdrawConversionPanel" style="margin:14px 0;background:#f8fbf6">
- <div class="muted" style="font-weight:800;letter-spacing:.06em">YOUR POINTS CONVERSION</div>
- <div id="withdrawCurrencySelector" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><label for="withdrawCurrency" style="font-weight:700">Show estimate in</label><select id="withdrawCurrency" style="padding:10px 12px;border:1px solid #dce5dc;border-radius:10px"><option value="USD">US Dollar (USD)</option><option value="EUR">Euro (EUR)</option></select></div><div id="withdrawConversionDisabled" class="status hidden">Currency estimates are temporarily disabled by the administrator. Please contact support.</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:14px">
-  <div class="member-overview-card"><div class="member-overview-label">Points</div><div class="member-overview-value" id="withdrawPoints">0</div></div>
-  <div class="member-overview-card"><div class="member-overview-label" id="withdrawSelectedLabel">US Dollar estimate</div><div class="member-overview-value" id="withdrawSelectedAmount">$0.00</div><div class="member-overview-note" id="withdrawRate">Loading USD/EUR rate…</div></div>
+<section id="withdrawal" class="memberPage hidden">
+<style>
+#withdrawal .withdraw-wrap{max-width:760px;margin:0 auto}
+#withdrawal .withdraw-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 34px rgba(20,55,38,.07)}
+#withdrawal .withdraw-title{font-size:clamp(27px,4vw,36px);color:var(--green);margin:0 0 4px}
+#withdrawal .withdraw-sub{color:var(--muted);margin:0 0 20px}
+#withdrawal .withdraw-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+#withdrawal .withdraw-tab{border:1px solid var(--line);border-radius:12px;background:#fff;color:#52635a;padding:12px 8px;font-weight:800}
+#withdrawal .withdraw-tab.active{background:var(--green);border-color:var(--green);color:#fff}
+#withdrawal .withdraw-field{display:block;margin:16px 0;color:#506057;font-size:12px;font-weight:850;letter-spacing:.05em}
+#withdrawal .withdraw-field input{display:block;width:100%;padding:14px;border:1px solid #dce5dc;border-radius:11px;margin-top:7px;background:#fbfcfa;color:var(--ink);font:inherit}
+#withdrawal .withdraw-balance{background:#123c32;color:#fff;border-radius:16px;padding:17px;margin:18px 0}
+#withdrawal .withdraw-balance strong{display:block;color:#c9ef76;font-size:30px}
+#withdrawal .withdraw-notice{background:#f1f6ee;border:1px solid #dce8d9;border-radius:14px;padding:14px;color:#496052;font-size:13px;margin:16px 0}
+#withdrawal .withdraw-demo{background:#fff7e8;border:1px solid #f1dfb8;border-radius:13px;padding:13px;color:#79551e;font-size:12px;margin:14px 0}
+#withdrawal .withdraw-submit{width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;padding:15px;font-weight:850;font-size:14px;margin-top:10px}
+#withdrawal .withdraw-info{background:#f7f9f5;border:1px solid var(--line);border-radius:15px;padding:17px;margin-top:18px}
+#withdrawal .withdraw-info h4{margin:0 0 8px;color:var(--green)}
+@media(max-width:480px){#withdrawal .withdraw-tabs{gap:6px}#withdrawal .withdraw-tab{font-size:12px;padding:11px 4px}}
+</style>
+<div class="withdraw-wrap">
+ <div class="withdraw-card">
+  <h3 class="withdraw-title">Withdrawal</h3>
+  <p class="withdraw-sub">Cash-out information and customer-service enquiries</p>
+  <div class="withdraw-tabs" role="tablist" aria-label="Wallet network">
+   <button type="button" class="withdraw-tab active" data-network="USDT" aria-selected="true">USDT</button>
+   <button type="button" class="withdraw-tab" data-network="BTC" aria-selected="false">Bitcoin (BTC)</button>
+   <button type="button" class="withdraw-tab" data-network="ERC-20" aria-selected="false">ERC-20</button>
+  </div>
+  <div class="withdraw-notice"><strong>Supported wallet types</strong><br>This demo screen illustrates USDT, BTC, and ERC-20 wallet options. No cryptocurrency is sent or received through this website.</div>
+  <label class="withdraw-field"><span id="withdrawWalletLabel">USDT WALLET ADDRESS</span><input type="text" id="withdrawWalletAddress" placeholder="Wallet address field — demo only" readonly aria-describedby="withdrawDemoNote"></label>
+  <label class="withdraw-field">AMOUNT<input type="text" inputmode="decimal" id="withdrawAmount" placeholder="0.00" readonly aria-describedby="withdrawDemoNote"></label>
+  <div class="withdraw-balance"><span style="font-size:12px;opacity:.8;font-weight:800;letter-spacing:.06em">DISPLAYED BALANCE (DEMO)</span><strong>$2,626.33</strong><span style="font-size:12px;opacity:.8">Illustrative only — not cash or a withdrawable balance.</span></div>
+  <div class="withdraw-demo" id="withdrawDemoNote">Demo only: do not enter or share a real wallet address or payment details. Programme points are not cash, and real cryptocurrency withdrawals are not available.</div>
+  <p class="muted">For questions, contact Customer Service through the live chat. Support can explain the programme’s current status; this form does not create a payout request.</p>
+  <button class="withdraw-submit" type="button" onclick="openFinanceHelp('withdrawal').then(()=>{const i=document.getElementById('helpInput');if(i)i.value='I have a question about the demo withdrawal screen and current programme policy.'})">Contact Customer Service</button>
+  <div class="withdraw-info"><h4>Withdrawal information</h4><p class="muted">No payout timing is promised. Any future payment feature would require a separately established, legitimate and compliant payout process.</p><p class="muted" style="margin-bottom:0">Wallet types shown for demonstration: USDT, Bitcoin (BTC), and ERC-20 compatible wallets.</p></div>
  </div>
- <p class="muted" id="withdrawRateUpdated">Using an indicative exchange rate; actual providers may apply different rates or fees.</p>
 </div>
-<div class="status">Important: this is a currency-value estimate only. Programme points are not cash, and real-money withdrawals are not currently available. Never share bank details, card numbers, passwords, or one-time verification codes in chat.</div>
-<button class="btn dark" type="button" onclick="openFinanceHelp('withdrawal')">Open Withdrawal Support Chat</button></section>
+<script>
+(function(){
+ const tabs=document.querySelectorAll('#withdrawal .withdraw-tab');
+ const label=document.getElementById('withdrawWalletLabel');
+ tabs.forEach(tab=>tab.addEventListener('click',()=>{
+  tabs.forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active));});
+  const network=tab.dataset.network;
+  label.textContent=network==='BTC'?'BITCOIN (BTC) WALLET ADDRESS':network==='ERC-20'?'ERC-20 WALLET ADDRESS':'USDT WALLET ADDRESS';
+ }));
+})();
+</script>
+</section>
 <section id="deposit-history" class="memberPage hidden"><h3>Deposit Support</h3><div class="status">For deposit history or deposit questions, contact support through the chatbot. Real-money deposits are not currently available.</div><button class="btn dark" type="button" onclick="openFinanceHelp('deposit')">Open Chatbot for Deposit Support</button></section>
 <section id="withdrawal-history" class="memberPage hidden"><h3>Withdrawal Support</h3><div class="status">For withdrawal history or payout questions, contact support through the chatbot. Cash withdrawals are not currently available.</div><button class="btn dark" type="button" onclick="openFinanceHelp('withdrawal')">Open Chatbot for Withdrawal Support</button></section>
 <section id="transaction-history" class="memberPage hidden"><h3>Transaction History</h3><p class="muted">View all points activity below.</p><div id="allTransactionHistory">Your points history appears in the dashboard.</div></section>
