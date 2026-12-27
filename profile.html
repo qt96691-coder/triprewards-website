@@ -100,7 +100,22 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
 <div class="tierInfo">Membership is free. Only genuine reviews approved by the administrator count towards your level. Points are programme points, not cash, and levels do not guarantee cash payouts.</div>
 <div class="membership-help"><div><b>Need help with your membership?</b><p>Chat with Customer Service for questions about your level and programme benefits.</p></div><button class="btn dark" type="button" onclick="helpOpen(true)">Contact Customer Service</button></div>
 </div></section><div id="memberPages" class="panel hidden" style="margin:20px 0">
-<section id="profile" class="memberPage hidden"><h3>My Profile</h3><p class="muted">Your registered account information.</p><div class="status member-profile-details">Email: <b id="profileEmail">—</b><br>Account name: <b id="profileName">—</b><br>Account type: <b id="profileRole">Member</b></div></section>
+<section id="profile" class="memberPage hidden">
+<style>
+.profileDash{display:grid;gap:15px}.profileHero{background:linear-gradient(135deg,#123c32,#286044);color:#fff;border-radius:20px;padding:24px}.profileHero .eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:850;color:#c9ef76;text-transform:uppercase}.profileHero h2{font-size:clamp(27px,5vw,38px);line-height:1.08;margin:9px 0;color:#fff}.profileHero p{color:#d5e3dc;margin:8px 0 17px}.profileStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profileStat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.profileStat small{color:var(--muted);font-weight:800}.profileStat strong{display:block;color:var(--green);font-size:clamp(23px,4vw,31px);margin-top:6px;overflow-wrap:anywhere}.profileTrip{background:#f1f6ee;border:1px solid #dce8d9;border-radius:17px;padding:18px}.profileTrip h4{margin:0 0 7px;color:var(--green);font-size:18px}.profileTrip p{margin:5px 0;color:#526459}.profileIdentity{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;color:#526459;overflow-wrap:anywhere}@media(max-width:480px){.profileHero{padding:19px}.profileStats{gap:9px}.profileStat{padding:13px}}
+</style>
+<div class="profileDash">
+ <div class="profileHero"><div class="eyebrow">Member dashboard</div><h2>Promote one trip at a time</h2><p><b>Build. Review. Relax.</b><br>Share genuine trip experiences and earn programme points when eligible contributions are approved.</p><a class="btn" href="start-optimization.html">Let's Get Started →</a></div>
+ <div class="profileStats">
+  <div class="profileStat"><small>POINTS BALANCE</small><strong id="profileBalance">0</strong><small>Programme points · not cash</small></div>
+  <div class="profileStat"><small>POINTS EARNED TODAY</small><strong id="profileToday">0</strong><small>From approved activity</small></div>
+  <div class="profileStat"><small>APPROVED REVIEWS</small><strong id="profileApproved">0</strong><small>Completed contributions</small></div>
+  <div class="profileStat"><small>MEMBERSHIP LEVEL</small><strong id="profileTier">🥈 Silver</strong><small id="profileProgress">0 approved reviews</small></div>
+ </div>
+ <div class="profileTrip"><h4>Current level progress</h4><p id="profilePlanNote">Silver level · 31 approved reviews needed for Gold.</p><div class="progressTrack"><div class="progressFill" id="profileProgressBar"></div></div><p id="profileQuotaNote">Submit genuine reviews for places you have visited. Pending reviews do not count until approved.</p></div>
+ <div class="profileIdentity">Account: <b id="profileName">—</b><br>Email: <b id="profileEmail">—</b><br>Account type: <b id="profileRole">Member</b></div>
+ <p class="muted">Points are programme points, not money. Cash commissions, earnings and withdrawals are not enabled.</p>
+</div></section>
 <section id="invitation" class="memberPage hidden"><h3>Invitation Code</h3><p class="muted">Share your invitation link with someone you know. Referrals are reviewed by an administrator before approval.</p><label class="field">Your referral code<input id="myReferralCode" readonly></label><label class="field">Your invitation link<input id="referralLink" readonly></label><button class="btn dark" type="button" onclick="copyReferralLink()">Copy invitation link</button><p class="muted" id="referralStatus"></p></section>
 <section id="record" class="memberPage hidden"><h3>My Review Record</h3><p class="muted">Your submitted reviews and their approval status.</p><div id="myReviewRecord">Loading review record…</div></section>
 <section id="deposit" class="memberPage hidden"><h3>Deposit Support</h3><div class="status">For deposit questions or assistance, contact administrator support through the chatbot. Real-money deposits and payment collection are not currently available. Never share bank details, card numbers, passwords, or one-time verification codes in chat.</div><button class="btn dark" type="button" onclick="openFinanceHelp('deposit')">Open Deposit Support Chat</button></section>
@@ -387,6 +402,16 @@ async function refresh(){
   const {count:approvedReviewCount,error:approvedReviewError}=await supabase.from('place_reviews').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('status','approved');
   if(approvedReviewError)throw approvedReviewError;
   renderTier(approvedReviewCount||0);
+  const approvedCount=approvedReviewCount||0;
+  const tierInfo=approvedCount>=80?{name:'💎 Diamond',next:null,min:80}:{name:approvedCount>=50?'💠 Platinum':approvedCount>=31?'🥇 Gold':'🥈 Silver',next:approvedCount>=50?80:approvedCount>=31?50:31,min:approvedCount>=50?50:approvedCount>=31?31:0};
+  $('profileBalance').textContent=pointTotal;
+  $('profileToday').textContent=Math.floor(dailyPoints).toLocaleString();
+  $('profileApproved').textContent=approvedCount.toLocaleString();
+  $('profileTier').textContent=tierInfo.name;
+  $('profileProgress').textContent=approvedCount.toLocaleString()+' approved reviews';
+  $('profilePlanNote').textContent=tierInfo.next?(tierInfo.name.replace(/^\\S+\\s/,'')+' level · '+Math.max(0,tierInfo.next-approvedCount)+' approved reviews to next level'):'Diamond level · highest membership level reached';
+  $('profileProgressBar').style.width=tierInfo.next?Math.max(0,Math.min(100,((approvedCount-tierInfo.min)/(tierInfo.next-tierInfo.min))*100))+'%':'100%';
+  $('profileQuotaNote').textContent=approvedCount+' approved reviews completed. Pending reviews do not count until approved.';
   if(profile.role==='admin'){
     $('rolePill').textContent='ADMIN';$('adminArea').classList.remove('hidden');
     const {data:members,error:membersError}=await supabase.from('profiles').select('id,email,full_name').order('created_at',{ascending:false}).limit(500);
