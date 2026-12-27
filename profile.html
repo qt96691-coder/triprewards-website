@@ -106,6 +106,11 @@ body[data-page="profile"] #memberPages #profile{display:block!important}
 <section id="profile" class="memberPage hidden">
 <style>
 .profileDash{display:grid;gap:15px}.profileHero{background:linear-gradient(135deg,#123c32,#286044);color:#fff;border-radius:20px;padding:24px}.profileHero .eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:850;color:#c9ef76;text-transform:uppercase}.profileHero h2{font-size:clamp(27px,5vw,38px);line-height:1.08;margin:9px 0;color:#fff}.profileHero p{color:#d5e3dc;margin:8px 0 17px}.profileStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profileStat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.profileStat small{color:var(--muted);font-weight:800}.profileStat strong{display:block;color:var(--green);font-size:clamp(23px,4vw,31px);margin-top:6px;overflow-wrap:anywhere}.profileTrip{background:#f1f6ee;border:1px solid #dce8d9;border-radius:17px;padding:18px}.profileTrip h4{margin:0 0 7px;color:var(--green);font-size:18px}.profileTrip p{margin:5px 0;color:#526459}.profileIdentity{background:linear-gradient(135deg,#e8efff 0%,#eee8ff 100%);border:1px solid #d7def4;border-radius:18px;padding:21px;color:#293b68;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(48,65,112,.08)}.profileIdentity .profileNameLarge{display:block;font-size:clamp(29px,5vw,42px);font-weight:900;line-height:1.12;color:#263d78;margin:8px 0 16px;overflow-wrap:anywhere}.profileIdentity .profileMeta{display:grid;gap:8px}.profileIdentity .profileMeta span{display:block;background:#ffffffb8;border:1px solid #ffffffc9;border-radius:10px;padding:9px 12px;font-size:13px}.profileIdentity .profileMeta b{color:#243b70}.profileProgressLine{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:800;color:var(--green);margin-top:12px}.profileFine{font-size:12px;color:#718078;margin-top:10px}@media(max-width:480px){.profileHero{padding:19px}.profileStats{gap:9px}.profileStat{padding:13px}}
+
+/* Hide the duplicate points summary and points-history block from the member profile. */
+.member-overview,.balance{display:none!important}
+#history{display:none!important}
+.panel:has(> #history) > h3{display:none!important}
 </style>
 <div class="profileDash">
  <div class="profileHero">
