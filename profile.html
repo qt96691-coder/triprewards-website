@@ -107,16 +107,16 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
 </style>
 <div class="profileDash">
  <div class="profileHero">
-  <div class="eyebrow">Dashboard</div>
-  <h2>Promote one trip at a time to earn rewards</h2>
-  <p><b>Build. Review. Relax.</b><br>We transform your ideas into reality by developing SMART digital solutions within a justified timeframe and as per your budget.</p>
+  <div class="eyebrow">Dashboard — Promote one trip at a time to earn commissions</div>
+  <h2>Build. Review. Relax.</h2>
+  <p>We transform your ideas into reality by developing SMART digital solutions within a justified timeframe and as per your budget.</p>
   <a class="btn" href="start-optimization.html">Let's Get Started →</a>
  </div>
  <div class="profileStats">
-  <div class="profileStat"><small>POINTS BALANCE</small><strong id="profileBalance">0</strong><small>Programme points · not cash</small></div>
-  <div class="profileStat"><small>POINTS TODAY</small><strong id="profileToday">0</strong><small>Points earned today</small></div>
+  <div class="profileStat"><small>BALANCE</small><strong id="profileBalance">$0.00</strong><small>At $1 per approved point</small></div>
+  <div class="profileStat"><small>TODAY</small><strong id="profileToday">$0.00</strong><small>Today’s approved earnings</small></div>
   <div class="profileStat"><small>COMPLETED</small><strong id="profileApproved">0 / 30</strong><small>Approved reviews</small></div>
-  <div class="profileStat"><small>TOTAL EARNED</small><strong id="profileEarned">0</strong><small>Approved programme points</small></div>
+  <div class="profileStat"><small>EARNINGS</small><strong id="profileEarned">$0.00</strong><small>Total approved earnings</small></div>
  </div>
  <div class="profileTrip">
   <h4>Current trip</h4>
@@ -131,7 +131,7 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
   <button class="btn dark" id="profileSaveButton" type="submit">Update Profile</button>
   <div id="profileUpdateStatus" class="status" role="status" aria-live="polite">You can change your account name here.</div>
  </form>
- <p class="profileFine">Programme points are not money. They have no cash value and cannot be withdrawn or paid as commissions.</p>
+ <p class="profileFine">Earnings are calculated at $1 per approved point. Any cash payout is subject to the programme’s published payout rules and approval.</p>
 </div></section>
 <section id="invitation" class="memberPage hidden"><h3>Invitation Code</h3><p class="muted">Share your invitation link with someone you know. Referrals are reviewed by an administrator before approval.</p><label class="field">Your referral code<input id="myReferralCode" readonly></label><label class="field">Your invitation link<input id="referralLink" readonly></label><button class="btn dark" type="button" onclick="copyReferralLink()">Copy invitation link</button><p class="muted" id="referralStatus"></p></section>
 <section id="record" class="memberPage hidden"><h3>My Review Record</h3><p class="muted">Your submitted reviews and their approval status.</p><div id="myReviewRecord">Loading review record…</div></section>
@@ -455,8 +455,362 @@ async function refresh(){
   renderTier(approvedReviewCount||0);
   const approvedCount=approvedReviewCount||0;
   const tierInfo=approvedCount>=80?{name:'💎 Diamond',next:null,min:80}:{name:approvedCount>=50?'💠 Platinum':approvedCount>=31?'🥇 Gold':'🥈 Silver',next:approvedCount>=50?80:approvedCount>=31?50:31,min:approvedCount>=50?50:approvedCount>=31?31:0};
-  $('profileBalance').textContent=pointTotal;
-  $('profileToday').textContent=dailyTotal;
+  const moneyTotal='
+  const silverCompleted=Math.min(approvedCount,30);
+  $('profileApproved').textContent=silverCompleted.toLocaleString()+' / 30';
+  $('profileEarned').textContent=moneyEarned;
+  $('profileProgressLabel').textContent=silverCompleted.toLocaleString()+' / 30 completed';
+  $('profileTier').textContent=tierInfo.name;
+  $('profileName').textContent=displayName;
+  $('profileEmail').textContent=user.email||'';
+  $('profileRole').textContent=profile.role==='admin'?'Administrator':'Member';
+  $('profilePlanNote').textContent=approvedCount<=30
+    ?'Silver plan · 30 approved reviews to complete ('+silverCompleted+' / 30 completed)'
+    :tierInfo.next?(tierInfo.name.replace(/^\\S+\\s/,'')+' plan · '+Math.max(0,tierInfo.next-approvedCount)+' approved reviews to next level')
+    :'Diamond plan · highest membership level reached';
+  $('profileProgressBar').style.width=Math.max(0,Math.min(100,(approvedCount/30)*100))+'%';
+  $('profileQuotaNote').textContent=approvedCount>=30
+    ?'You have completed today’s Silver plan target: 30 of 30 approved reviews. Your next membership level is Gold.'
+    :approvedCount+' of 30 approved reviews completed for Silver. Pending reviews do not count until approved.';
+  if(profile.role==='admin'){
+    $('rolePill').textContent='ADMIN';$('adminArea').classList.remove('hidden');
+    const {data:members,error:membersError}=await supabase.from('profiles').select('id,email,full_name').order('created_at',{ascending:false}).limit(500);
+    if(!membersError){$('targetId').innerHTML='<option value="">Select a member</option>'+(members||[]).map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.full_name||m.email)+' — '+escapeHtml(m.email)+'</option>').join('');}
+    await loadAdminAccounts();
+    const {data:reviewRows,error:reviewError}=await supabase.from('referral_reviews').select('id,status,created_at,referrer:profiles!referral_reviews_referrer_id_fkey(email),referred:profiles!referral_reviews_referred_user_id_fkey(email)').order('created_at',{ascending:false}).limit(200);
+    if(reviewError){$('adminReferralList').textContent='Could not load referrals: '+reviewError.message;}
+    else {$('adminReferralList').innerHTML=reviewRows.length?'<table><thead><tr><th>Referrer</th><th>New member</th><th>Status</th><th>Action</th></tr></thead><tbody>'+reviewRows.map(x=>'<tr><td>'+escapeHtml(x.referrer?.email||'Member')+'</td><td>'+escapeHtml(x.referred?.email||'Member')+'</td><td>'+escapeHtml(x.status)+'</td><td>'+(x.status==='pending'?'<input type="number" min="1" max="100000" step="1" placeholder="Points" id="rp_'+x.id+'" style="width:85px;padding:7px;border:1px solid #dce5dc;border-radius:8px"><button class="btn dark" type="button" style="padding:8px 12px;margin:3px" onclick="reviewReferral(\''+x.id+'\',\'approve\')">Approve</button><button class="btn line" type="button" style="padding:8px 12px;margin:3px" onclick="reviewReferral(\''+x.id+'\',\'reject\')">Reject</button>':'—')+'</td></tr>').join('')+'</tbody></table>':'No referrals submitted yet.';}
+
+  } else {$('rolePill').textContent='MEMBER';$('adminArea').classList.add('hidden');}
+  if(profile.role==='admin'){await loadAdminPlaceReviews();await loadAdminSupport();}else{await loadSupportConversation();}
+  $('history').innerHTML=entries.length?'<table><thead><tr><th>Date</th><th>Activity</th><th>Points</th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td>'+escapeHtml(x.reason)+'</td><td>'+(x.delta>0?'+':'')+Math.abs(Number(x.delta)).toLocaleString()+' points'+(Number(x.delta)<0?' (deducted)':'')+'</td></tr>').join('')+'</tbody></table>':'No points activity yet.';
+ }catch(e){message('authStatus',e.message||'Could not load your account.',true);}
+}
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!supabase){setupNotice();return;}
+ const email=$('email').value.trim(),password=$('password').value;
+ try{
+  $('authSubmit').disabled=true;
+  if(mode==='signup'){
+   const referralCode=$('referralCode').value.trim().toUpperCase()||new URLSearchParams(location.search).get('ref')||null;const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:email.split('@')[0],referral_code:referralCode},emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw error;
+   if(data.session)await refresh();else message('authStatus','Account created. Check your email to confirm your address, then sign in.');
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await refresh();
+  }
+ }catch(e){message('authStatus',e.message||'Authentication failed.',true);}
+ finally{$('authSubmit').disabled=false;}
+});
+$('adminForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!supabase)return;
+ try{
+  const userId=$('targetId').value,delta=Number($('delta').value),reason=$('reason').value.trim();
+  if(!userId)throw new Error('Please select a member account.');
+  const {error}=await supabase.rpc('admin_adjust_points',{p_user_id:userId,p_delta:delta,p_reason:reason});
+  if(error)throw error;
+  message('adminStatus','Points updated and recorded in the audit ledger.');$('adminForm').reset();await refresh();
+ }catch(e){message('adminStatus',e.message||'Could not update points.',true);}
+});
+if(supabase){supabase.auth.onAuthStateChange(()=>{refresh();});const page=document.body.dataset.page||'home';if(page==='home'||page==='start-optimization')loadPlaces();refresh();}else{setupNotice();if(document.body.dataset.page==='home'||document.body.dataset.page==='start-optimization')$('placeGrid').innerHTML='<div class="status">Places database is not connected yet.</div>';}
+
+// Simple built-in FAQ chatbot. It does not access private account data.
+
+function updateHelpMode(user){
+ const loggedIn=!!user;
+ ['helpSignup','helpLogin'].forEach(id=>document.getElementById(id)?.classList.toggle('hidden',loggedIn));
+ ['helpLevels'].forEach(id=>document.getElementById(id)?.classList.toggle('hidden',!loggedIn));
+ document.querySelectorAll('[data-help]:not(#helpLevels)').forEach(b=>b.classList.toggle('hidden',!loggedIn));
+ const sub=document.querySelector('.help-head small');
+ if(sub)sub.textContent=loggedIn?'Member help · Reviews, points & levels':'Guest help · Login or create an account first';
+}
+document.querySelectorAll('[data-help-action]').forEach(b=>b.addEventListener('click',()=>{
+ const action=b.getAttribute('data-help-action');helpOpen(false);
+ document.getElementById('account').scrollIntoView({behavior:'smooth'});
+ if(action==='signup')switchMode('signup');else switchMode('login');
+}));
+
+const helpPanel=document.getElementById('helpPanel'),helpLaunch=document.getElementById('helpLaunch'),helpMessages=document.getElementById('helpMessages');
+function helpSay(text,who='bot'){const el=document.createElement('div');el.className='help-msg'+(who==='user'?' user':who==='admin'?' admin':'');el.textContent=text;helpMessages.appendChild(el);helpMessages.scrollTop=helpMessages.scrollHeight;}
+function helpAnswer(raw){const q=raw.toLowerCase();
+ if(!currentUser)return 'You are currently browsing as a guest. Select “Create account” to register with your email and password, then confirm your email address. If you already have an account, select “Login”. After signing in, I can explain reviews, points, membership levels, referrals, and your dashboard. Never enter your password in the chat.';
+ if(/hello|hi|salam|assalam|hey/.test(q))return 'Hello! How can I help? You can ask about points, membership levels, reviews, or referrals.';
+ if(/level|silver|gold|platinum|diamond|tier/.test(q))return 'Membership levels are based on approved reviews: Silver 0–30, Gold 31–49, Platinum 50–79, and Diamond 80+. Pending reviews do not count. Benefits are listed in the Membership Levels section.';
+ if(/review|reviews|rating|feedback|write/.test(q))return 'To submit a review, sign in, open the menu, and select “Write Reviews”. You can review one place at a time. The next place appears after submission. Reviews become public after administrator approval.';
+ if(/deposit|top.?up|add funds|payment|withdraw|payout|cash.?out/.test(q))return 'Your question about deposits or withdrawals can be sent to the administrator support inbox. Real-money deposits and cash withdrawals are not active; programme points are not cash. Never share bank or card details, passwords, or one-time codes in chat. Admin aapko platform ki current policy samjha sakta hai.';
+ if(/point|balance|reward|euro/.test(q))return 'Points may be awarded when eligible, genuine contributions are approved. You can view your balance and history in your dashboard. Programme points are not currently cash or withdrawable funds.';
+ if(/refer|referral|invite|code/.test(q))return 'A referral code can optionally be entered when creating an account, alongside your email and password. A referral code is not required when logging in.';
+ if(/sign.?up|register|account|login|sign.?in|password/.test(q))return 'To create an account, select “Create account” in the My Account section, enter your email and password, and complete email confirmation. Never share your password or verification link.';
+ if(/admin|administrator|support|contact|help/.test(q))return 'Your message is saved in the support inbox. The admin team can review your issue and reply to you in this chat. Account changes and points adjustments still require an administrator.';
+ if(/google|maps|place|location/.test(q))return 'Places are available as one review task at a time in Write Reviews after you sign in. This website does not copy Google Maps reviews.';
+ return 'I do not have an answer for that question yet. Try asking about “points”, “membership levels”, “reviews”, “referrals”, or “accounts”. You can also describe your issue here so the admin team can review it and reply in this chat.';
+}
+function helpOpen(open){helpPanel.classList.toggle('hidden',!open);helpPanel.setAttribute('aria-hidden',String(!open));helpLaunch.setAttribute('aria-expanded',String(open));if(open)document.getElementById('helpInput').focus();}
+window.openFinanceHelp=async(kind)=>{
+ const isDeposit=kind==='deposit';
+ await window.openMemberArea(isDeposit?'deposit':'withdrawal');
+ const input=document.getElementById('helpInput');
+ input.value=isDeposit?'I need help with the deposit policy and current status.':'I need help with the withdrawal policy and current status.';
+ helpOpen(true);
+ input.focus();
+};
+helpLaunch.addEventListener('click',()=>helpOpen(helpPanel.classList.contains('hidden')));document.getElementById('helpClose').addEventListener('click',()=>helpOpen(false));
+document.getElementById('helpForm').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('helpInput'),q=input.value.trim();if(!q)return;input.value='';await submitSupportQuestion(q);});
+document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',async()=>{const q=b.getAttribute('data-help');await submitSupportQuestion(q);}));
+setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSupportConversation();if(currentUser&&!$('adminArea').classList.contains('hidden'))loadAdminSupport();},15000);
+</script><script>
+(function(){
+ const route="profile",target="profile";
+ const run=async()=>{
+  if(route==="customer-service"){document.getElementById("helpLaunch")?.click();return;}
+  if(window.openMemberArea)await window.openMemberArea(target);
+ };
+ const signedIn=document.getElementById("signedIn");
+ if(signedIn&&window.MutationObserver){
+  const observer=new MutationObserver(()=>{if(!signedIn.classList.contains("hidden"))run();});
+  observer.observe(signedIn,{attributes:true,attributeFilter:["class"]});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+ window.addEventListener("pageshow",run);
+})();
+</script></body></html>+Number(balance).toFixed(2);
+  const moneyToday='
+  const silverCompleted=Math.min(approvedCount,30);
+  $('profileApproved').textContent=silverCompleted.toLocaleString()+' / 30';
+  $('profileEarned').textContent=lifetime.toLocaleString();
+  $('profileProgressLabel').textContent=silverCompleted.toLocaleString()+' / 30 completed';
+  $('profileTier').textContent=tierInfo.name;
+  $('profileName').textContent=displayName;
+  $('profileEmail').textContent=user.email||'';
+  $('profileRole').textContent=profile.role==='admin'?'Administrator':'Member';
+  $('profilePlanNote').textContent=approvedCount<=30
+    ?'Silver plan · 30 approved reviews to complete ('+silverCompleted+' / 30 completed)'
+    :tierInfo.next?(tierInfo.name.replace(/^\\S+\\s/,'')+' plan · '+Math.max(0,tierInfo.next-approvedCount)+' approved reviews to next level')
+    :'Diamond plan · highest membership level reached';
+  $('profileProgressBar').style.width=Math.max(0,Math.min(100,(approvedCount/30)*100))+'%';
+  $('profileQuotaNote').textContent=approvedCount>=30
+    ?'You have completed today’s Silver plan target: 30 of 30 approved reviews. Your next membership level is Gold.'
+    :approvedCount+' of 30 approved reviews completed for Silver. Pending reviews do not count until approved.';
+  if(profile.role==='admin'){
+    $('rolePill').textContent='ADMIN';$('adminArea').classList.remove('hidden');
+    const {data:members,error:membersError}=await supabase.from('profiles').select('id,email,full_name').order('created_at',{ascending:false}).limit(500);
+    if(!membersError){$('targetId').innerHTML='<option value="">Select a member</option>'+(members||[]).map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.full_name||m.email)+' — '+escapeHtml(m.email)+'</option>').join('');}
+    await loadAdminAccounts();
+    const {data:reviewRows,error:reviewError}=await supabase.from('referral_reviews').select('id,status,created_at,referrer:profiles!referral_reviews_referrer_id_fkey(email),referred:profiles!referral_reviews_referred_user_id_fkey(email)').order('created_at',{ascending:false}).limit(200);
+    if(reviewError){$('adminReferralList').textContent='Could not load referrals: '+reviewError.message;}
+    else {$('adminReferralList').innerHTML=reviewRows.length?'<table><thead><tr><th>Referrer</th><th>New member</th><th>Status</th><th>Action</th></tr></thead><tbody>'+reviewRows.map(x=>'<tr><td>'+escapeHtml(x.referrer?.email||'Member')+'</td><td>'+escapeHtml(x.referred?.email||'Member')+'</td><td>'+escapeHtml(x.status)+'</td><td>'+(x.status==='pending'?'<input type="number" min="1" max="100000" step="1" placeholder="Points" id="rp_'+x.id+'" style="width:85px;padding:7px;border:1px solid #dce5dc;border-radius:8px"><button class="btn dark" type="button" style="padding:8px 12px;margin:3px" onclick="reviewReferral(\''+x.id+'\',\'approve\')">Approve</button><button class="btn line" type="button" style="padding:8px 12px;margin:3px" onclick="reviewReferral(\''+x.id+'\',\'reject\')">Reject</button>':'—')+'</td></tr>').join('')+'</tbody></table>':'No referrals submitted yet.';}
+
+  } else {$('rolePill').textContent='MEMBER';$('adminArea').classList.add('hidden');}
+  if(profile.role==='admin'){await loadAdminPlaceReviews();await loadAdminSupport();}else{await loadSupportConversation();}
+  $('history').innerHTML=entries.length?'<table><thead><tr><th>Date</th><th>Activity</th><th>Points</th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td>'+escapeHtml(x.reason)+'</td><td>'+(x.delta>0?'+':'')+Math.abs(Number(x.delta)).toLocaleString()+' points'+(Number(x.delta)<0?' (deducted)':'')+'</td></tr>').join('')+'</tbody></table>':'No points activity yet.';
+ }catch(e){message('authStatus',e.message||'Could not load your account.',true);}
+}
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!supabase){setupNotice();return;}
+ const email=$('email').value.trim(),password=$('password').value;
+ try{
+  $('authSubmit').disabled=true;
+  if(mode==='signup'){
+   const referralCode=$('referralCode').value.trim().toUpperCase()||new URLSearchParams(location.search).get('ref')||null;const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:email.split('@')[0],referral_code:referralCode},emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw error;
+   if(data.session)await refresh();else message('authStatus','Account created. Check your email to confirm your address, then sign in.');
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await refresh();
+  }
+ }catch(e){message('authStatus',e.message||'Authentication failed.',true);}
+ finally{$('authSubmit').disabled=false;}
+});
+$('adminForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!supabase)return;
+ try{
+  const userId=$('targetId').value,delta=Number($('delta').value),reason=$('reason').value.trim();
+  if(!userId)throw new Error('Please select a member account.');
+  const {error}=await supabase.rpc('admin_adjust_points',{p_user_id:userId,p_delta:delta,p_reason:reason});
+  if(error)throw error;
+  message('adminStatus','Points updated and recorded in the audit ledger.');$('adminForm').reset();await refresh();
+ }catch(e){message('adminStatus',e.message||'Could not update points.',true);}
+});
+if(supabase){supabase.auth.onAuthStateChange(()=>{refresh();});const page=document.body.dataset.page||'home';if(page==='home'||page==='start-optimization')loadPlaces();refresh();}else{setupNotice();if(document.body.dataset.page==='home'||document.body.dataset.page==='start-optimization')$('placeGrid').innerHTML='<div class="status">Places database is not connected yet.</div>';}
+
+// Simple built-in FAQ chatbot. It does not access private account data.
+
+function updateHelpMode(user){
+ const loggedIn=!!user;
+ ['helpSignup','helpLogin'].forEach(id=>document.getElementById(id)?.classList.toggle('hidden',loggedIn));
+ ['helpLevels'].forEach(id=>document.getElementById(id)?.classList.toggle('hidden',!loggedIn));
+ document.querySelectorAll('[data-help]:not(#helpLevels)').forEach(b=>b.classList.toggle('hidden',!loggedIn));
+ const sub=document.querySelector('.help-head small');
+ if(sub)sub.textContent=loggedIn?'Member help · Reviews, points & levels':'Guest help · Login or create an account first';
+}
+document.querySelectorAll('[data-help-action]').forEach(b=>b.addEventListener('click',()=>{
+ const action=b.getAttribute('data-help-action');helpOpen(false);
+ document.getElementById('account').scrollIntoView({behavior:'smooth'});
+ if(action==='signup')switchMode('signup');else switchMode('login');
+}));
+
+const helpPanel=document.getElementById('helpPanel'),helpLaunch=document.getElementById('helpLaunch'),helpMessages=document.getElementById('helpMessages');
+function helpSay(text,who='bot'){const el=document.createElement('div');el.className='help-msg'+(who==='user'?' user':who==='admin'?' admin':'');el.textContent=text;helpMessages.appendChild(el);helpMessages.scrollTop=helpMessages.scrollHeight;}
+function helpAnswer(raw){const q=raw.toLowerCase();
+ if(!currentUser)return 'You are currently browsing as a guest. Select “Create account” to register with your email and password, then confirm your email address. If you already have an account, select “Login”. After signing in, I can explain reviews, points, membership levels, referrals, and your dashboard. Never enter your password in the chat.';
+ if(/hello|hi|salam|assalam|hey/.test(q))return 'Hello! How can I help? You can ask about points, membership levels, reviews, or referrals.';
+ if(/level|silver|gold|platinum|diamond|tier/.test(q))return 'Membership levels are based on approved reviews: Silver 0–30, Gold 31–49, Platinum 50–79, and Diamond 80+. Pending reviews do not count. Benefits are listed in the Membership Levels section.';
+ if(/review|reviews|rating|feedback|write/.test(q))return 'To submit a review, sign in, open the menu, and select “Write Reviews”. You can review one place at a time. The next place appears after submission. Reviews become public after administrator approval.';
+ if(/deposit|top.?up|add funds|payment|withdraw|payout|cash.?out/.test(q))return 'Your question about deposits or withdrawals can be sent to the administrator support inbox. Real-money deposits and cash withdrawals are not active; programme points are not cash. Never share bank or card details, passwords, or one-time codes in chat. Admin aapko platform ki current policy samjha sakta hai.';
+ if(/point|balance|reward|euro/.test(q))return 'Points may be awarded when eligible, genuine contributions are approved. You can view your balance and history in your dashboard. Programme points are not currently cash or withdrawable funds.';
+ if(/refer|referral|invite|code/.test(q))return 'A referral code can optionally be entered when creating an account, alongside your email and password. A referral code is not required when logging in.';
+ if(/sign.?up|register|account|login|sign.?in|password/.test(q))return 'To create an account, select “Create account” in the My Account section, enter your email and password, and complete email confirmation. Never share your password or verification link.';
+ if(/admin|administrator|support|contact|help/.test(q))return 'Your message is saved in the support inbox. The admin team can review your issue and reply to you in this chat. Account changes and points adjustments still require an administrator.';
+ if(/google|maps|place|location/.test(q))return 'Places are available as one review task at a time in Write Reviews after you sign in. This website does not copy Google Maps reviews.';
+ return 'I do not have an answer for that question yet. Try asking about “points”, “membership levels”, “reviews”, “referrals”, or “accounts”. You can also describe your issue here so the admin team can review it and reply in this chat.';
+}
+function helpOpen(open){helpPanel.classList.toggle('hidden',!open);helpPanel.setAttribute('aria-hidden',String(!open));helpLaunch.setAttribute('aria-expanded',String(open));if(open)document.getElementById('helpInput').focus();}
+window.openFinanceHelp=async(kind)=>{
+ const isDeposit=kind==='deposit';
+ await window.openMemberArea(isDeposit?'deposit':'withdrawal');
+ const input=document.getElementById('helpInput');
+ input.value=isDeposit?'I need help with the deposit policy and current status.':'I need help with the withdrawal policy and current status.';
+ helpOpen(true);
+ input.focus();
+};
+helpLaunch.addEventListener('click',()=>helpOpen(helpPanel.classList.contains('hidden')));document.getElementById('helpClose').addEventListener('click',()=>helpOpen(false));
+document.getElementById('helpForm').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('helpInput'),q=input.value.trim();if(!q)return;input.value='';await submitSupportQuestion(q);});
+document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',async()=>{const q=b.getAttribute('data-help');await submitSupportQuestion(q);}));
+setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSupportConversation();if(currentUser&&!$('adminArea').classList.contains('hidden'))loadAdminSupport();},15000);
+</script><script>
+(function(){
+ const route="profile",target="profile";
+ const run=async()=>{
+  if(route==="customer-service"){document.getElementById("helpLaunch")?.click();return;}
+  if(window.openMemberArea)await window.openMemberArea(target);
+ };
+ const signedIn=document.getElementById("signedIn");
+ if(signedIn&&window.MutationObserver){
+  const observer=new MutationObserver(()=>{if(!signedIn.classList.contains("hidden"))run();});
+  observer.observe(signedIn,{attributes:true,attributeFilter:["class"]});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+ window.addEventListener("pageshow",run);
+})();
+</script></body></html>+Number(dailyPoints).toFixed(2);
+  const moneyEarned='
+  const silverCompleted=Math.min(approvedCount,30);
+  $('profileApproved').textContent=silverCompleted.toLocaleString()+' / 30';
+  $('profileEarned').textContent=lifetime.toLocaleString();
+  $('profileProgressLabel').textContent=silverCompleted.toLocaleString()+' / 30 completed';
+  $('profileTier').textContent=tierInfo.name;
+  $('profileName').textContent=displayName;
+  $('profileEmail').textContent=user.email||'';
+  $('profileRole').textContent=profile.role==='admin'?'Administrator':'Member';
+  $('profilePlanNote').textContent=approvedCount<=30
+    ?'Silver plan · 30 approved reviews to complete ('+silverCompleted+' / 30 completed)'
+    :tierInfo.next?(tierInfo.name.replace(/^\\S+\\s/,'')+' plan · '+Math.max(0,tierInfo.next-approvedCount)+' approved reviews to next level')
+    :'Diamond plan · highest membership level reached';
+  $('profileProgressBar').style.width=Math.max(0,Math.min(100,(approvedCount/30)*100))+'%';
+  $('profileQuotaNote').textContent=approvedCount>=30
+    ?'You have completed today’s Silver plan target: 30 of 30 approved reviews. Your next membership level is Gold.'
+    :approvedCount+' of 30 approved reviews completed for Silver. Pending reviews do not count until approved.';
+  if(profile.role==='admin'){
+    $('rolePill').textContent='ADMIN';$('adminArea').classList.remove('hidden');
+    const {data:members,error:membersError}=await supabase.from('profiles').select('id,email,full_name').order('created_at',{ascending:false}).limit(500);
+    if(!membersError){$('targetId').innerHTML='<option value="">Select a member</option>'+(members||[]).map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.full_name||m.email)+' — '+escapeHtml(m.email)+'</option>').join('');}
+    await loadAdminAccounts();
+    const {data:reviewRows,error:reviewError}=await supabase.from('referral_reviews').select('id,status,created_at,referrer:profiles!referral_reviews_referrer_id_fkey(email),referred:profiles!referral_reviews_referred_user_id_fkey(email)').order('created_at',{ascending:false}).limit(200);
+    if(reviewError){$('adminReferralList').textContent='Could not load referrals: '+reviewError.message;}
+    else {$('adminReferralList').innerHTML=reviewRows.length?'<table><thead><tr><th>Referrer</th><th>New member</th><th>Status</th><th>Action</th></tr></thead><tbody>'+reviewRows.map(x=>'<tr><td>'+escapeHtml(x.referrer?.email||'Member')+'</td><td>'+escapeHtml(x.referred?.email||'Member')+'</td><td>'+escapeHtml(x.status)+'</td><td>'+(x.status==='pending'?'<input type="number" min="1" max="100000" step="1" placeholder="Points" id="rp_'+x.id+'" style="width:85px;padding:7px;border:1px solid #dce5dc;border-radius:8px"><button class="btn dark" type="button" style="padding:8px 12px;margin:3px" onclick="reviewReferral(\''+x.id+'\',\'approve\')">Approve</button><button class="btn line" type="button" style="padding:8px 12px;margin:3px" onclick="reviewReferral(\''+x.id+'\',\'reject\')">Reject</button>':'—')+'</td></tr>').join('')+'</tbody></table>':'No referrals submitted yet.';}
+
+  } else {$('rolePill').textContent='MEMBER';$('adminArea').classList.add('hidden');}
+  if(profile.role==='admin'){await loadAdminPlaceReviews();await loadAdminSupport();}else{await loadSupportConversation();}
+  $('history').innerHTML=entries.length?'<table><thead><tr><th>Date</th><th>Activity</th><th>Points</th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td>'+escapeHtml(x.reason)+'</td><td>'+(x.delta>0?'+':'')+Math.abs(Number(x.delta)).toLocaleString()+' points'+(Number(x.delta)<0?' (deducted)':'')+'</td></tr>').join('')+'</tbody></table>':'No points activity yet.';
+ }catch(e){message('authStatus',e.message||'Could not load your account.',true);}
+}
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!supabase){setupNotice();return;}
+ const email=$('email').value.trim(),password=$('password').value;
+ try{
+  $('authSubmit').disabled=true;
+  if(mode==='signup'){
+   const referralCode=$('referralCode').value.trim().toUpperCase()||new URLSearchParams(location.search).get('ref')||null;const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:email.split('@')[0],referral_code:referralCode},emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw error;
+   if(data.session)await refresh();else message('authStatus','Account created. Check your email to confirm your address, then sign in.');
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await refresh();
+  }
+ }catch(e){message('authStatus',e.message||'Authentication failed.',true);}
+ finally{$('authSubmit').disabled=false;}
+});
+$('adminForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!supabase)return;
+ try{
+  const userId=$('targetId').value,delta=Number($('delta').value),reason=$('reason').value.trim();
+  if(!userId)throw new Error('Please select a member account.');
+  const {error}=await supabase.rpc('admin_adjust_points',{p_user_id:userId,p_delta:delta,p_reason:reason});
+  if(error)throw error;
+  message('adminStatus','Points updated and recorded in the audit ledger.');$('adminForm').reset();await refresh();
+ }catch(e){message('adminStatus',e.message||'Could not update points.',true);}
+});
+if(supabase){supabase.auth.onAuthStateChange(()=>{refresh();});const page=document.body.dataset.page||'home';if(page==='home'||page==='start-optimization')loadPlaces();refresh();}else{setupNotice();if(document.body.dataset.page==='home'||document.body.dataset.page==='start-optimization')$('placeGrid').innerHTML='<div class="status">Places database is not connected yet.</div>';}
+
+// Simple built-in FAQ chatbot. It does not access private account data.
+
+function updateHelpMode(user){
+ const loggedIn=!!user;
+ ['helpSignup','helpLogin'].forEach(id=>document.getElementById(id)?.classList.toggle('hidden',loggedIn));
+ ['helpLevels'].forEach(id=>document.getElementById(id)?.classList.toggle('hidden',!loggedIn));
+ document.querySelectorAll('[data-help]:not(#helpLevels)').forEach(b=>b.classList.toggle('hidden',!loggedIn));
+ const sub=document.querySelector('.help-head small');
+ if(sub)sub.textContent=loggedIn?'Member help · Reviews, points & levels':'Guest help · Login or create an account first';
+}
+document.querySelectorAll('[data-help-action]').forEach(b=>b.addEventListener('click',()=>{
+ const action=b.getAttribute('data-help-action');helpOpen(false);
+ document.getElementById('account').scrollIntoView({behavior:'smooth'});
+ if(action==='signup')switchMode('signup');else switchMode('login');
+}));
+
+const helpPanel=document.getElementById('helpPanel'),helpLaunch=document.getElementById('helpLaunch'),helpMessages=document.getElementById('helpMessages');
+function helpSay(text,who='bot'){const el=document.createElement('div');el.className='help-msg'+(who==='user'?' user':who==='admin'?' admin':'');el.textContent=text;helpMessages.appendChild(el);helpMessages.scrollTop=helpMessages.scrollHeight;}
+function helpAnswer(raw){const q=raw.toLowerCase();
+ if(!currentUser)return 'You are currently browsing as a guest. Select “Create account” to register with your email and password, then confirm your email address. If you already have an account, select “Login”. After signing in, I can explain reviews, points, membership levels, referrals, and your dashboard. Never enter your password in the chat.';
+ if(/hello|hi|salam|assalam|hey/.test(q))return 'Hello! How can I help? You can ask about points, membership levels, reviews, or referrals.';
+ if(/level|silver|gold|platinum|diamond|tier/.test(q))return 'Membership levels are based on approved reviews: Silver 0–30, Gold 31–49, Platinum 50–79, and Diamond 80+. Pending reviews do not count. Benefits are listed in the Membership Levels section.';
+ if(/review|reviews|rating|feedback|write/.test(q))return 'To submit a review, sign in, open the menu, and select “Write Reviews”. You can review one place at a time. The next place appears after submission. Reviews become public after administrator approval.';
+ if(/deposit|top.?up|add funds|payment|withdraw|payout|cash.?out/.test(q))return 'Your question about deposits or withdrawals can be sent to the administrator support inbox. Real-money deposits and cash withdrawals are not active; programme points are not cash. Never share bank or card details, passwords, or one-time codes in chat. Admin aapko platform ki current policy samjha sakta hai.';
+ if(/point|balance|reward|euro/.test(q))return 'Points may be awarded when eligible, genuine contributions are approved. You can view your balance and history in your dashboard. Programme points are not currently cash or withdrawable funds.';
+ if(/refer|referral|invite|code/.test(q))return 'A referral code can optionally be entered when creating an account, alongside your email and password. A referral code is not required when logging in.';
+ if(/sign.?up|register|account|login|sign.?in|password/.test(q))return 'To create an account, select “Create account” in the My Account section, enter your email and password, and complete email confirmation. Never share your password or verification link.';
+ if(/admin|administrator|support|contact|help/.test(q))return 'Your message is saved in the support inbox. The admin team can review your issue and reply to you in this chat. Account changes and points adjustments still require an administrator.';
+ if(/google|maps|place|location/.test(q))return 'Places are available as one review task at a time in Write Reviews after you sign in. This website does not copy Google Maps reviews.';
+ return 'I do not have an answer for that question yet. Try asking about “points”, “membership levels”, “reviews”, “referrals”, or “accounts”. You can also describe your issue here so the admin team can review it and reply in this chat.';
+}
+function helpOpen(open){helpPanel.classList.toggle('hidden',!open);helpPanel.setAttribute('aria-hidden',String(!open));helpLaunch.setAttribute('aria-expanded',String(open));if(open)document.getElementById('helpInput').focus();}
+window.openFinanceHelp=async(kind)=>{
+ const isDeposit=kind==='deposit';
+ await window.openMemberArea(isDeposit?'deposit':'withdrawal');
+ const input=document.getElementById('helpInput');
+ input.value=isDeposit?'I need help with the deposit policy and current status.':'I need help with the withdrawal policy and current status.';
+ helpOpen(true);
+ input.focus();
+};
+helpLaunch.addEventListener('click',()=>helpOpen(helpPanel.classList.contains('hidden')));document.getElementById('helpClose').addEventListener('click',()=>helpOpen(false));
+document.getElementById('helpForm').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('helpInput'),q=input.value.trim();if(!q)return;input.value='';await submitSupportQuestion(q);});
+document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',async()=>{const q=b.getAttribute('data-help');await submitSupportQuestion(q);}));
+setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSupportConversation();if(currentUser&&!$('adminArea').classList.contains('hidden'))loadAdminSupport();},15000);
+</script><script>
+(function(){
+ const route="profile",target="profile";
+ const run=async()=>{
+  if(route==="customer-service"){document.getElementById("helpLaunch")?.click();return;}
+  if(window.openMemberArea)await window.openMemberArea(target);
+ };
+ const signedIn=document.getElementById("signedIn");
+ if(signedIn&&window.MutationObserver){
+  const observer=new MutationObserver(()=>{if(!signedIn.classList.contains("hidden"))run();});
+  observer.observe(signedIn,{attributes:true,attributeFilter:["class"]});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+ window.addEventListener("pageshow",run);
+})();
+</script></body></html>+Number(lifetime).toFixed(2);
+  $('profileBalance').textContent=moneyTotal;
+  $('profileToday').textContent=moneyToday;
   const silverCompleted=Math.min(approvedCount,30);
   $('profileApproved').textContent=silverCompleted.toLocaleString()+' / 30';
   $('profileEarned').textContent=lifetime.toLocaleString();
