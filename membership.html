@@ -61,6 +61,9 @@ body[data-page]:not([data-page="withdrawal-history"]) #withdrawal-history,
 body[data-page]:not([data-page="transaction-history"]) #transaction-history{display:none!important}
 body[data-page]:not([data-page="home"]) #account .memberPage{padding:8px 0}
 </style><style>
+/* Membership page is for plan information only; hide account/user summary here. */
+body[data-page="membership"] .member-overview{display:none!important}
+</style><style>
 /* Keep every member page closed by default; reveal only the page selected by the URL. */
 body[data-page] #memberPages .memberPage{display:none!important}
 body[data-page="profile"] #profile,
