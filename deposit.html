@@ -532,13 +532,21 @@ function helpOpen(open){helpPanel.classList.toggle('hidden',!open);helpPanel.set
 window.openDepositChat=async(amount,asset)=>{
  const value=Number(amount)||0;
  const selectedAsset=String(asset||'USDT');
- const message=value>0
-  ? 'I selected a deposit demo option: $'+value.toLocaleString('en-US',{maximumFractionDigits:2})+' using '+selectedAsset+'. Please explain the demo process. I understand this is not a payment request and no funds are being sent.'
+ const chatMessage=value>0
+  ? 'Deposit demo enquiry: I selected $'+value.toLocaleString('en-US',{maximumFractionDigits:2})+' with '+selectedAsset+'. Please explain the demo process. I understand this is not a payment request and no funds are being sent.'
   : 'I need help choosing a deposit demo option. No payment or transfer is being made.';
  helpOpen(true);
  const input=document.getElementById('helpInput');
  input.value='';
- await submitSupportQuestion(message);
+ if(currentUser){
+  await submitSupportQuestion(chatMessage);
+  input.placeholder='Ask another question…';
+ }else{
+  helpSay(chatMessage,'user');
+  helpSay('Your selection is ready. Please sign in or create an account to send this enquiry to the administrator support inbox. No payment is being made.');
+  input.value=chatMessage;
+  input.focus();
+ }
 };
 window.openFinanceHelp=async(kind)=>{
  const isDeposit=kind==='deposit';
