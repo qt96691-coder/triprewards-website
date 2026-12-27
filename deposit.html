@@ -88,7 +88,7 @@ body[data-page="deposit"] #deposit .deposit-selected{display:flex!important;min-
 body[data-page="deposit"] #deposit .deposit-submit{display:block!important;min-height:50px}
 body[data-page="deposit"] #deposit .deposit-demo-note{display:block!important}
 @media(max-width:560px){body[data-page="deposit"] #deposit .deposit-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head>
+</style><style>body[data-page="deposit"] #helpPanel:not(.hidden){display:flex!important}</style></head>
 <body id="home" data-page="deposit">
 <header><div class="wrap nav"><button class="menuToggle hidden" id="menuToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">☰</button><a class="brand" href="#"><i>✦</i>TripAdvisor Rewards</a><nav class="links"><a href="#how">Website details</a><a href="#account" onclick="openMemberArea()">My account</a></nav><button class="btn" id="authCta" type="button" onclick="openMemberArea()">Sign in / Join</button></div></header>
 <div class="menuShade hidden" id="menuShade" onclick="toggleMenu(false)"></div><aside class="sideMenu hidden" id="sideMenu" aria-hidden="true"><div class="sideMenuHead"><b>Menu</b><button class="menuClose" onclick="toggleMenu(false)" aria-label="Close menu">×</button></div><a href="index.html" onclick="toggleMenu(false)">Home</a><a href="start-optimization.html" onclick="toggleMenu(false)">Start Optimization</a><a href="membership.html" onclick="toggleMenu(false)">Membership</a><a href="invitation-code.html" onclick="toggleMenu(false)">Invitation Code</a><a href="profile.html" onclick="toggleMenu(false)">Profile</a><a href="record.html" onclick="toggleMenu(false)">Record</a><a href="deposit.html" onclick="toggleMenu(false)">Deposit</a><a href="deposit-history.html" onclick="toggleMenu(false)">Deposit History</a><a href="withdrawal.html" onclick="toggleMenu(false)">Withdrawal</a><a href="withdrawal-history.html" onclick="toggleMenu(false)">Withdrawal History</a><a href="transaction-history.html" onclick="toggleMenu(false)">Transaction History</a><a href="#helpLaunch" onclick="toggleMenu(false);helpOpen(true)">Customer Service</a><button class="btn line" type="button" onclick="toggleMenu(false);signOut()">Sign Out</button></aside>
@@ -106,7 +106,7 @@ body[data-page="deposit"] #deposit .deposit-demo-note{display:block!important}
  <button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(20,this)">$20</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(50,this)">$50</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(100,this)">$100</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(500,this)">$500</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(1000,this)">$1,000</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(1500,this)">$1,500</button><button type="button" class="deposit-amount" onclick="selectPublicCustomDeposit(this)">+ Custom</button></div>
  <div id="publicCustomDepositWrap" class="hidden" style="margin-top:12px"><label class="deposit-label" for="publicCustomDepositAmount">CUSTOM AMOUNT (DEMO)</label><input id="publicCustomDepositAmount" class="deposit-custom" type="number" min="1" max="100000" step="1" placeholder="Enter amount in USD" oninput="updatePublicCustomDeposit()"></div>
  <div class="deposit-selected"><div><span class="deposit-label" style="margin:0 0 5px">SELECTED AMOUNT</span><strong id="publicSelectedDepositAmount">$0</strong></div><div><span class="deposit-label" style="margin:0 0 5px">ASSET</span><b id="publicSelectedDepositAsset">USDT</b></div></div>
- <button class="btn dark deposit-submit" type="button" onclick="continuePublicDepositToChat()">Continue in Chat →</button><div id="publicDepositDemoStatus" class="status hidden" role="status"></div>
+ <button class="btn dark deposit-submit" type="button" onclick="continuePublicDepositToChat()">Deposit Funds (Demo) →</button><div id="publicDepositDemoStatus" class="status hidden" role="status"></div>
 </section>
 <div id="signedIn" class="hidden"><div class="dashTop"><div><span class="pill" id="rolePill">MEMBER</span><h3 id="welcome">Welcome</h3><p class="muted" id="userEmail"></p></div><button class="btn line" onclick="signOut()">Sign out</button></div>
 <section class="section" id="membership"><div class="wrap">
@@ -168,7 +168,7 @@ body[data-page="deposit"] #deposit .deposit-demo-note{display:block!important}
   <input id="customDepositAmount" class="deposit-custom" type="number" min="1" max="100000" step="1" placeholder="Enter amount in USD" oninput="updateCustomDeposit()">
  </div>
  <div class="deposit-selected"><div><span class="deposit-label" style="margin:0 0 5px">SELECTED AMOUNT</span><strong id="selectedDepositAmount">$0</strong></div><div><span class="deposit-label" style="margin:0 0 5px">ASSET</span><b id="selectedDepositAsset">USDT</b></div></div>
- <button class="btn dark deposit-submit" type="button" onclick="continueDepositToChat()">Continue in Chat →</button>
+ <button class="btn dark deposit-submit" type="button" onclick="continueDepositToChat()">Deposit Funds (Demo) →</button>
  <div id="depositDemoStatus" class="status hidden" role="status">Demo preview only. No payment was started and no funds were collected.</div>
 </div>
 </section>
@@ -312,7 +312,7 @@ async function loadSupportConversation(){
  data.forEach(x=>helpSay(x.message,x.sender_role==='user'?'user':x.sender_role==='admin'?'admin':'bot'));
 }
 async function submitSupportQuestion(q){
- if(!currentUser){helpSay(helpAnswer(q));return;}
+ if(!currentUser){helpSay(q,'user');helpSay(helpAnswer(q));return;}
  const {error}=await supabase.from('support_messages').insert({user_id:currentUser.id,sender_id:currentUser.id,sender_role:'user',message:q});
  if(error){helpSay('Your message could not be sent. Please try again.');return;}
  helpSay(q,'user');
@@ -590,6 +590,7 @@ function updateDepositSummary(){
  if(asset)document.getElementById('selectedDepositAsset').textContent=asset.value;
  const status=document.getElementById('depositDemoStatus');if(status)status.classList.add('hidden');
 }
+function showDepositDemoMessage(){const status=document.getElementById('depositDemoStatus');if(status){status.textContent='Please select a demo amount first.';status.classList.remove('hidden');}}
 function continueDepositToChat(){if(!selectedDepositValue){showDepositDemoMessage();return;}window.openDepositChat(selectedDepositValue,document.getElementById('depositAsset').value);}
 
 document.getElementById('depositAsset')?.addEventListener('change',updateDepositSummary);
@@ -599,73 +600,8 @@ function selectPublicDepositAmount(value,button){publicSelectedDepositValue=valu
 function selectPublicCustomDeposit(button){document.querySelectorAll('#publicDepositPreview .deposit-amount').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('publicCustomDepositWrap').classList.remove('hidden');document.getElementById('publicCustomDepositAmount').focus();publicSelectedDepositValue=0;updatePublicDepositSummary();}
 function updatePublicCustomDeposit(){const v=Number(document.getElementById('publicCustomDepositAmount').value);publicSelectedDepositValue=Number.isFinite(v)&&v>0?Math.min(v,100000):0;updatePublicDepositSummary();}
 function updatePublicDepositSummary(){document.getElementById('publicSelectedDepositAmount').textContent='$'+publicSelectedDepositValue.toLocaleString('en-US',{maximumFractionDigits:2});document.getElementById('publicSelectedDepositAsset').textContent=document.getElementById('publicDepositAsset').value;document.getElementById('publicDepositDemoStatus').classList.add('hidden');}
+function showPublicDepositDemoMessage(){const status=document.getElementById('publicDepositDemoStatus');if(status){status.textContent='Please select a demo amount first.';status.classList.remove('hidden');}}
 function continuePublicDepositToChat(){if(!publicSelectedDepositValue){showPublicDepositDemoMessage();return;}window.openDepositChat(publicSelectedDepositValue,document.getElementById('publicDepositAsset').value);}
 
-document.getElementById('publicDepositAsset')?.addEventListener('change',updatePublicDepositSummary);
-</script></body></html>+value.toLocaleString('en-US',{maximumFractionDigits:2})+' using '+selectedAsset+'. Please explain the demo process. I understand this is not a payment request and no funds are being sent.':'I need help choosing a deposit demo option. No payment or transfer is being made.';helpOpen(true);const input=document.getElementById('helpInput');input.value='';await submitSupportQuestion(message);};
-window.openFinanceHelp=async(kind)=>{
- const isDeposit=kind==='deposit';
- await window.openMemberArea(isDeposit?'deposit':'withdrawal');
- const input=document.getElementById('helpInput');
- input.value=isDeposit?'I need help with the deposit policy and current status.':'I need help with the withdrawal policy and current status.';
- helpOpen(true);
- input.focus();
-};
-helpLaunch.addEventListener('click',()=>helpOpen(helpPanel.classList.contains('hidden')));document.getElementById('helpClose').addEventListener('click',()=>helpOpen(false));
-document.getElementById('helpForm').addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('helpInput'),q=input.value.trim();if(!q)return;input.value='';await submitSupportQuestion(q);});
-document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',async()=>{const q=b.getAttribute('data-help');await submitSupportQuestion(q);}));
-setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSupportConversation();if(currentUser&&!$('adminArea').classList.contains('hidden'))loadAdminSupport();},15000);
-</script><script>
-(function(){
- const route="deposit",target="deposit";
- const run=async()=>{if(window.openMemberArea)await window.openMemberArea(target);};
- const signedIn=document.getElementById("signedIn");
- if(signedIn&&window.MutationObserver){const observer=new MutationObserver(()=>{if(!signedIn.classList.contains("hidden"))run();});observer.observe(signedIn,{attributes:true,attributeFilter:["class"]});}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
- window.addEventListener("pageshow",run);
-})();
-</script><script>
-let selectedDepositValue=0;
-function selectDepositAmount(value,button){
- selectedDepositValue=value;
- document.querySelectorAll('.deposit-amount').forEach(b=>b.classList.remove('active'));
- if(button)button.classList.add('active');
- const custom=document.getElementById('customDepositWrap');if(custom)custom.classList.add('hidden');
- const input=document.getElementById('customDepositAmount');if(input)input.value='';
- updateDepositSummary();
-}
-function selectCustomDeposit(button){
- document.querySelectorAll('.deposit-amount').forEach(b=>b.classList.remove('active'));
- if(button)button.classList.add('active');
- document.getElementById('customDepositWrap').classList.remove('hidden');
- document.getElementById('customDepositAmount').focus();
- selectedDepositValue=0;updateDepositSummary();
-}
-function updateCustomDeposit(){
- const value=Number(document.getElementById('customDepositAmount').value);
- selectedDepositValue=Number.isFinite(value)&&value>0?Math.min(value,100000):0;
- updateDepositSummary();
-}
-function updateDepositSummary(){
- const amount=document.getElementById('selectedDepositAmount');
- const asset=document.getElementById('depositAsset');
- if(amount)amount.textContent='$'+selectedDepositValue.toLocaleString('en-US',{maximumFractionDigits:2});
- if(asset)document.getElementById('selectedDepositAsset').textContent=asset.value;
- const status=document.getElementById('depositDemoStatus');if(status)status.classList.add('hidden');
-}
-function showDepositDemoMessage(){
- const status=document.getElementById('depositDemoStatus');
- if(!selectedDepositValue){status.textContent='Please select a demo amount first.';status.classList.remove('hidden');return;}
- status.textContent='Demo preview only. No payment was started and no funds were collected.';
- status.classList.remove('hidden');
-}
-document.getElementById('depositAsset')?.addEventListener('change',updateDepositSummary);
-</script><script>
-let publicSelectedDepositValue=0;
-function selectPublicDepositAmount(value,button){publicSelectedDepositValue=value;document.querySelectorAll('#publicDepositPreview .deposit-amount').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('publicCustomDepositWrap').classList.add('hidden');document.getElementById('publicCustomDepositAmount').value='';updatePublicDepositSummary();}
-function selectPublicCustomDeposit(button){document.querySelectorAll('#publicDepositPreview .deposit-amount').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('publicCustomDepositWrap').classList.remove('hidden');document.getElementById('publicCustomDepositAmount').focus();publicSelectedDepositValue=0;updatePublicDepositSummary();}
-function updatePublicCustomDeposit(){const v=Number(document.getElementById('publicCustomDepositAmount').value);publicSelectedDepositValue=Number.isFinite(v)&&v>0?Math.min(v,100000):0;updatePublicDepositSummary();}
-function updatePublicDepositSummary(){document.getElementById('publicSelectedDepositAmount').textContent='$'+publicSelectedDepositValue.toLocaleString('en-US',{maximumFractionDigits:2});document.getElementById('publicSelectedDepositAsset').textContent=document.getElementById('publicDepositAsset').value;document.getElementById('publicDepositDemoStatus').classList.add('hidden');}
-function showPublicDepositDemoMessage(){const el=document.getElementById('publicDepositDemoStatus');el.textContent=publicSelectedDepositValue?'Demo preview only. No payment was started and no funds were collected.':'Please select a demo amount first.';el.classList.remove('hidden');}
 document.getElementById('publicDepositAsset')?.addEventListener('change',updatePublicDepositSummary);
 </script></body></html>
