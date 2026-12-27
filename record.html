@@ -61,16 +61,16 @@ body[data-page]:not([data-page="withdrawal-history"]) #withdrawal-history,
 body[data-page]:not([data-page="transaction-history"]) #transaction-history{display:none!important}
 body[data-page]:not([data-page="home"]) #account .memberPage{padding:8px 0}
 </style><style>
-/* Keep every member page closed by default; reveal only the page selected by the URL. */
+/* Keep member pages closed by default; reveal the selected page with stronger specificity. */
 body[data-page] #memberPages .memberPage{display:none!important}
-body[data-page="profile"] #profile,
-body[data-page="invitation-code"] #invitation,
-body[data-page="record"] #record,
-body[data-page="deposit"] #deposit,
-body[data-page="deposit-history"] #deposit-history,
-body[data-page="withdrawal"] #withdrawal,
-body[data-page="withdrawal-history"] #withdrawal-history,
-body[data-page="transaction-history"] #transaction-history{display:block!important}
+body[data-page="profile"] #memberPages #profile.memberPage,
+body[data-page="invitation-code"] #memberPages #invitation.memberPage,
+body[data-page="record"] #memberPages #record.memberPage,
+body[data-page="deposit"] #memberPages #deposit.memberPage,
+body[data-page="deposit-history"] #memberPages #deposit-history.memberPage,
+body[data-page="withdrawal"] #memberPages #withdrawal.memberPage,
+body[data-page="withdrawal-history"] #memberPages #withdrawal-history.memberPage,
+body[data-page="transaction-history"] #memberPages #transaction-history.memberPage{display:block!important}
 </style>
 <style id="hide-member-points-history">.balance,#history{display:none!important}.panel:has(> #history) > h3{display:none!important}</style><style id="record-hide-account-summary">body[data-page="record"] #memberHomeSummary,body[data-page="record"] .member-overview,body[data-page="record"] #userEmail{display:none!important}</style><style id="record-page-design">.record-kicker{font-size:10px;letter-spacing:1.5px;font-weight:850;color:#64806e}.record-heading h3{font-size:28px;color:var(--green);margin:5px 0}.record-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 26px}.record-stat{background:#f4f7f2;border:1px solid var(--line);border-radius:15px;padding:16px}.record-stat span{display:block;color:var(--muted);font-size:12px;font-weight:750}.record-stat strong{display:block;color:var(--green);font-size:30px;margin-top:5px}.record-list-title{color:var(--green);font-size:18px;margin:20px 0 4px}.record-trip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin:10px 0}.record-trip-main{min-width:0;flex:1}.record-trip-name{font-weight:850;color:var(--green);overflow-wrap:anywhere}.record-trip-meta,.record-trip-date{font-size:12px;color:var(--muted);margin-top:4px}.record-trip-side{display:flex;align-items:flex-end;flex-direction:column;gap:5px}.record-trip-side strong{color:#315c3f;font-size:14px}.record-status{font-size:11px;font-weight:850;border-radius:20px;padding:5px 10px}.record-status.done{background:#e6f3e5;color:#28613b}.record-status.wait{background:#fff4d9;color:#8b6414}.record-status.rejected{background:#fff0ed;color:#9b3c2b}@media(max-width:480px){.record-stats{gap:7px}.record-stat{padding:12px}.record-stat strong{font-size:25px}.record-trip-side{align-items:flex-start;width:100%;flex-direction:row;justify-content:space-between}.record-trip{padding:13px}}</style></head>
 <body id="home" data-page="record">
