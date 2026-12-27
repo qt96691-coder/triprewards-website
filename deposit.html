@@ -99,7 +99,51 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
 <section id="profile" class="memberPage hidden"><h3>My Profile</h3><p class="muted">Your registered account information.</p><div class="status member-profile-details">Email: <b id="profileEmail">—</b><br>Account name: <b id="profileName">—</b><br>Account type: <b id="profileRole">Member</b></div></section>
 <section id="invitation" class="memberPage hidden"><h3>Invitation Code</h3><p class="muted">Share your invitation link with someone you know. Referrals are reviewed by an administrator before approval.</p><label class="field">Your referral code<input id="myReferralCode" readonly></label><label class="field">Your invitation link<input id="referralLink" readonly></label><button class="btn dark" type="button" onclick="copyReferralLink()">Copy invitation link</button><p class="muted" id="referralStatus"></p></section>
 <section id="record" class="memberPage hidden"><h3>My Review Record</h3><p class="muted">Your submitted reviews and their approval status.</p><div id="myReviewRecord">Loading review record…</div></section>
-<section id="deposit" class="memberPage hidden"><h3>Deposit Support</h3><div class="status">For deposit questions or assistance, contact administrator support through the chatbot. Real-money deposits and payment collection are not currently available. Never share bank details, card numbers, passwords, or one-time verification codes in chat.</div><button class="btn dark" type="button" onclick="openFinanceHelp('deposit')">Open Deposit Support Chat</button></section>
+<section id="deposit" class="memberPage hidden">
+<style>
+.deposit-box{max-width:720px;margin:20px auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 34px rgba(20,55,38,.07)}
+.deposit-box h3{font-size:26px;color:var(--green);margin:0 0 6px}.deposit-sub{color:var(--muted);margin:0 0 22px}
+.deposit-label{display:block;font-size:12px;font-weight:850;letter-spacing:.7px;color:#52645a;margin:18px 0 9px}
+.deposit-select,.deposit-custom{width:100%;padding:13px 14px;border:1px solid #dce5dc;border-radius:11px;background:#fbfcfa;color:var(--ink);font:inherit}
+.deposit-amounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.deposit-amount{border:1px solid #dce5dc;background:#fff;border-radius:11px;padding:12px 6px;color:var(--green);font-weight:850}
+.deposit-amount.active{background:var(--green);color:#fff;border-color:var(--green)}
+.deposit-selected{margin-top:20px;padding:17px;border-radius:14px;background:#f0f5ed;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.deposit-selected strong{font-size:26px;color:var(--green)}
+.deposit-demo-note{background:#fff5e7;color:#76501b;border:1px solid #f0dfc3;border-radius:12px;padding:13px;font-size:13px;margin-top:18px}
+.deposit-submit{width:100%;margin-top:18px;padding:15px;border-radius:12px}
+@media(max-width:480px){.deposit-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}.deposit-selected{align-items:flex-start;flex-direction:column}}
+</style>
+<div class="deposit-box">
+ <div class="tag" style="color:#60826a">DEPOSIT</div>
+ <h3>Deposit</h3>
+ <p class="deposit-sub">Fund your account with crypto</p>
+ <h3 style="font-size:20px;margin-top:18px">Deposit Funds</h3>
+ <p class="muted">This page is a visual demo only. No account funding or payments are enabled.</p>
+ <label class="deposit-label" for="depositAsset">SELECT ASSET</label>
+ <select id="depositAsset" class="deposit-select" aria-label="Select demo asset">
+  <option value="USDT">USDT</option><option value="BTC">BTC</option><option value="ERC-20 token">ERC-20 supported token</option>
+ </select>
+ <div class="deposit-demo-note">Demo only: cryptocurrency transfers are not accepted. No wallet address is provided. Do not send funds to anyone claiming to represent this demo.</div>
+ <span class="deposit-label">SELECT AMOUNT</span>
+ <div class="deposit-amounts">
+  <button type="button" class="deposit-amount" onclick="selectDepositAmount(20,this)">$20</button>
+  <button type="button" class="deposit-amount" onclick="selectDepositAmount(50,this)">$50</button>
+  <button type="button" class="deposit-amount" onclick="selectDepositAmount(100,this)">$100</button>
+  <button type="button" class="deposit-amount" onclick="selectDepositAmount(500,this)">$500</button>
+  <button type="button" class="deposit-amount" onclick="selectDepositAmount(1000,this)">$1,000</button>
+  <button type="button" class="deposit-amount" onclick="selectDepositAmount(1500,this)">$1,500</button>
+  <button type="button" class="deposit-amount" onclick="selectCustomDeposit(this)">+ Custom</button>
+ </div>
+ <div id="customDepositWrap" class="hidden" style="margin-top:12px">
+  <label class="deposit-label" for="customDepositAmount">CUSTOM AMOUNT (DEMO)</label>
+  <input id="customDepositAmount" class="deposit-custom" type="number" min="1" max="100000" step="1" placeholder="Enter amount in USD" oninput="updateCustomDeposit()">
+ </div>
+ <div class="deposit-selected"><div><span class="deposit-label" style="margin:0 0 5px">SELECTED AMOUNT</span><strong id="selectedDepositAmount">$0</strong></div><div><span class="deposit-label" style="margin:0 0 5px">ASSET</span><b id="selectedDepositAsset">USDT</b></div></div>
+ <button class="btn dark deposit-submit" type="button" onclick="showDepositDemoMessage()">Deposit Funds →</button>
+ <div id="depositDemoStatus" class="status hidden" role="status">Demo preview only. No payment was started and no funds were collected.</div>
+</div>
+</section>
 <section id="withdrawal" class="memberPage hidden"><h3>Withdrawal Support</h3><div class="status">For withdrawal questions or assistance, contact administrator support through the chatbot. Cash payouts and withdrawals are not currently available. Never share bank details, card numbers, passwords, or one-time verification codes in chat.</div><button class="btn dark" type="button" onclick="openFinanceHelp('withdrawal')">Open Withdrawal Support Chat</button></section>
 <section id="deposit-history" class="memberPage hidden"><h3>Deposit Support</h3><div class="status">For deposit history or deposit questions, contact support through the chatbot. Real-money deposits are not currently available.</div><button class="btn dark" type="button" onclick="openFinanceHelp('deposit')">Open Chatbot for Deposit Support</button></section>
 <section id="withdrawal-history" class="memberPage hidden"><h3>Withdrawal Support</h3><div class="status">For withdrawal history or payout questions, contact support through the chatbot. Cash withdrawals are not currently available.</div><button class="btn dark" type="button" onclick="openFinanceHelp('withdrawal')">Open Chatbot for Withdrawal Support</button></section>
@@ -478,4 +522,40 @@ setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSup
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
  window.addEventListener("pageshow",run);
 })();
+</script><script>
+let selectedDepositValue=0;
+function selectDepositAmount(value,button){
+ selectedDepositValue=value;
+ document.querySelectorAll('.deposit-amount').forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+ const custom=document.getElementById('customDepositWrap');if(custom)custom.classList.add('hidden');
+ const input=document.getElementById('customDepositAmount');if(input)input.value='';
+ updateDepositSummary();
+}
+function selectCustomDeposit(button){
+ document.querySelectorAll('.deposit-amount').forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+ document.getElementById('customDepositWrap').classList.remove('hidden');
+ document.getElementById('customDepositAmount').focus();
+ selectedDepositValue=0;updateDepositSummary();
+}
+function updateCustomDeposit(){
+ const value=Number(document.getElementById('customDepositAmount').value);
+ selectedDepositValue=Number.isFinite(value)&&value>0?Math.min(value,100000):0;
+ updateDepositSummary();
+}
+function updateDepositSummary(){
+ const amount=document.getElementById('selectedDepositAmount');
+ const asset=document.getElementById('depositAsset');
+ if(amount)amount.textContent='+selectedDepositValue.toLocaleString('en-US',{maximumFractionDigits:2});
+ if(asset)document.getElementById('selectedDepositAsset').textContent=asset.value;
+ const status=document.getElementById('depositDemoStatus');if(status)status.classList.add('hidden');
+}
+function showDepositDemoMessage(){
+ const status=document.getElementById('depositDemoStatus');
+ if(!selectedDepositValue){status.textContent='Please select a demo amount first.';status.classList.remove('hidden');return;}
+ status.textContent='Demo preview only. No payment was started and no funds were collected.';
+ status.classList.remove('hidden');
+}
+document.getElementById('depositAsset')?.addEventListener('change',updateDepositSummary);
 </script></body></html>
