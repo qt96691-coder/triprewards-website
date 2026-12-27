@@ -189,6 +189,10 @@ window.openMemberArea=async(target)=>{
  if(!currentUser&&target&&target!=='account'){
   reviewSection?.classList.add('hidden');
   memberPages?.classList.add('hidden');
+  const signedOut=document.getElementById('signedOut');
+  const signedIn=document.getElementById('signedIn');
+  signedOut?.classList.remove('hidden');
+  signedIn?.classList.add('hidden');
   message('authStatus','Please sign in first to open '+(target==='write-reviews'?'Start Optimization':target==='membership'?'Membership':'this account section')+'.');
   requestAnimationFrame(()=>area.scrollIntoView({behavior:'smooth',block:'start'}));
   return;
@@ -401,6 +405,9 @@ window.toggleMenu=(force)=>{const menu=$('sideMenu'),shade=$('menuShade'),toggle
 function applyAuthChrome(user){const loggedIn=!!user;updateHelpMode(user);$('menuToggle')?.classList.toggle('hidden',!loggedIn);$('menuShade')?.classList.toggle('hidden',!loggedIn);$('sideMenu')?.classList.toggle('hidden',!loggedIn);$('authCta')?.classList.toggle('hidden',loggedIn);$('heroAuthCta')?.classList.toggle('hidden',loggedIn);if(!loggedIn)toggleMenu(false);}
 function message(id,text,error=false){$(id).textContent=text;$(id).className='status'+(error?' error':' ok')}
 function setupNotice(){
+ const signedOut=$('signedOut'),signedIn=$('signedIn');
+ signedOut?.classList.remove('hidden');
+ signedIn?.classList.add('hidden');
  if(!configured){message('authStatus','Backend setup pending: connect Supabase, run supabase/schema.sql, then add your Supabase Project URL and anon key in supabase-config.js.',true);$('authSubmit').disabled=true;}
 }
 window.switchMode=m=>{mode=m;$('loginTab').classList.toggle('active',m==='login');$('signupTab').classList.toggle('active',m==='signup');$('formTitle').textContent=m==='login'?'Welcome back':'Join the community';$('authSubmit').textContent=m==='login'?'Sign in securely':'Create account';$('password').autocomplete=m==='login'?'current-password':'new-password';$('referralField').classList.toggle('hidden',m!=='signup');if(m==='signup'&&!$('referralCode').value){$('referralCode').value=new URLSearchParams(location.search).get('ref')||'';}};
@@ -462,7 +469,10 @@ async function refresh(){
   } else {$('rolePill').textContent='MEMBER';$('adminArea').classList.add('hidden');}
   if(profile.role==='admin'){await loadAdminPlaceReviews();await loadAdminSupport();}else{await loadSupportConversation();}
   $('history').innerHTML=entries.length?'<table><thead><tr><th>Date</th><th>Activity</th><th>Points</th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td>'+escapeHtml(x.reason)+'</td><td>'+(x.delta>0?'+':'')+Math.abs(Number(x.delta)).toLocaleString()+' points'+(Number(x.delta)<0?' (deducted)':'')+'</td></tr>').join('')+'</tbody></table>':'No points activity yet.';
- }catch(e){message('authStatus',e.message||'Could not load your account.',true);}
+ }catch(e){
+  if(!currentUser){$('signedOut')?.classList.remove('hidden');$('signedIn')?.classList.add('hidden');}
+  message('authStatus',e.message||'Could not load your account.',true);
+ }
 }
 $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!supabase){setupNotice();return;}
