@@ -216,9 +216,13 @@ window.submitPlaceReview=async(event,id)=>{
 };
 async function loadPlaceReviews(){
  if(!supabase)return;
- const {data,error}=await supabase.from('place_reviews').select('id,place_id,user_id,rating,title,review,status,created_at').order('created_at',{ascending:false}).limit(500);
+ const {data:publicRows,error}=await supabase.from('place_reviews').select('id,place_id,rating,title,review,status,created_at').order('created_at',{ascending:false}).limit(500);
  if(error)return;
- const rows=data||[];
+ const rows=publicRows||[];
+ if(currentUser){
+  const {data:mine}=await supabase.from('place_reviews').select('id,place_id,user_id,status').eq('user_id',currentUser.id).eq('status','pending').limit(500);
+  if(mine?.length)rows.push(...mine);
+ }
  for(const p of places){
  const all=rows.filter(x=>x.place_id===p.id),approved=all.filter(x=>x.status==='approved'),avg=approved.length?approved.reduce((s,x)=>s+Number(x.rating),0)/approved.length:0;
  const ratingEl=$('place-rating-'+p.id),listEl=$('place-reviews-'+p.id);if(!ratingEl||!listEl)continue;
