@@ -101,12 +101,12 @@ body[data-page="deposit"] #deposit .deposit-demo-note{display:block!important}
  <p class="muted">Deposit page preview</p><h3 style="font-size:20px;margin-top:16px">Deposit Funds</h3>
  <p class="muted">This is a visual demo only. No payments, transfers, or account funding are enabled.</p>
  <label class="deposit-label" for="publicDepositAsset">SELECT ASSET</label><select id="publicDepositAsset" class="deposit-select"><option>USDT</option><option>BTC</option><option>ERC-20 supported token</option></select>
- <div class="deposit-demo-note">Demo only: no transfers are accepted and no wallet address is provided. Do not send funds to anyone claiming to represent this demo.</div>
+ 
  <span class="deposit-label">SELECT AMOUNT</span><div class="deposit-amounts">
  <button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(20,this)">$20</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(50,this)">$50</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(100,this)">$100</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(500,this)">$500</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(1000,this)">$1,000</button><button type="button" class="deposit-amount" onclick="selectPublicDepositAmount(1500,this)">$1,500</button><button type="button" class="deposit-amount" onclick="selectPublicCustomDeposit(this)">+ Custom</button></div>
  <div id="publicCustomDepositWrap" class="hidden" style="margin-top:12px"><label class="deposit-label" for="publicCustomDepositAmount">CUSTOM AMOUNT (DEMO)</label><input id="publicCustomDepositAmount" class="deposit-custom" type="number" min="1" max="100000" step="1" placeholder="Enter amount in USD" oninput="updatePublicCustomDeposit()"></div>
  <div class="deposit-selected"><div><span class="deposit-label" style="margin:0 0 5px">SELECTED AMOUNT</span><strong id="publicSelectedDepositAmount">$0</strong></div><div><span class="deposit-label" style="margin:0 0 5px">ASSET</span><b id="publicSelectedDepositAsset">USDT</b></div></div>
- <button class="btn dark deposit-submit" type="button" onclick="continuePublicDepositToChat()">Deposit Funds (Demo) →</button><div id="publicDepositDemoStatus" class="status hidden" role="status"></div>
+ <button class="btn dark deposit-submit" type="button" onclick="continuePublicDepositToChat()">Deposit Funds →</button><div id="publicDepositDemoStatus" class="status hidden" role="status"></div>
 </section>
 <div id="signedIn" class="hidden"><div class="dashTop"><div><span class="pill" id="rolePill">MEMBER</span><h3 id="welcome">Welcome</h3><p class="muted" id="userEmail"></p></div><button class="btn line" onclick="signOut()">Sign out</button></div>
 <section class="section" id="membership"><div class="wrap">
@@ -152,7 +152,7 @@ body[data-page="deposit"] #deposit .deposit-demo-note{display:block!important}
  <select id="depositAsset" class="deposit-select" aria-label="Select demo asset">
   <option value="USDT">USDT</option><option value="BTC">BTC</option><option value="ERC-20 token">ERC-20 supported token</option>
  </select>
- <div class="deposit-demo-note">Demo only: cryptocurrency transfers are not accepted. No wallet address is provided. Do not send funds to anyone claiming to represent this demo.</div>
+ 
  <span class="deposit-label">SELECT AMOUNT</span>
  <div class="deposit-amounts">
   <button type="button" class="deposit-amount" onclick="selectDepositAmount(20,this)">$20</button>
@@ -168,7 +168,7 @@ body[data-page="deposit"] #deposit .deposit-demo-note{display:block!important}
   <input id="customDepositAmount" class="deposit-custom" type="number" min="1" max="100000" step="1" placeholder="Enter amount in USD" oninput="updateCustomDeposit()">
  </div>
  <div class="deposit-selected"><div><span class="deposit-label" style="margin:0 0 5px">SELECTED AMOUNT</span><strong id="selectedDepositAmount">$0</strong></div><div><span class="deposit-label" style="margin:0 0 5px">ASSET</span><b id="selectedDepositAsset">USDT</b></div></div>
- <button class="btn dark deposit-submit" type="button" onclick="continueDepositToChat()">Deposit Funds (Demo) →</button>
+ <button class="btn dark deposit-submit" type="button" onclick="continueDepositToChat()">Deposit Funds →</button>
  <div id="depositDemoStatus" class="status hidden" role="status">Demo preview only. No payment was started and no funds were collected.</div>
 </div>
 </section>
