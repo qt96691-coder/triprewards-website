@@ -316,11 +316,12 @@ async function loadSupportConversation(){
  data.forEach(x=>helpSay(x.message,x.sender_role==='user'?'user':x.sender_role==='admin'?'admin':'bot'));
 }
 async function submitSupportQuestion(q){
- if(!currentUser){helpSay(helpAnswer(q));return;}
+ if(!currentUser){helpSay(helpAnswer(q));return false;}
  const {error}=await supabase.from('support_messages').insert({user_id:currentUser.id,sender_id:currentUser.id,sender_role:'user',message:q});
- if(error){helpSay('Your message could not be sent. Please try again.');return;}
+ if(error){helpSay('Your message could not be sent. Please try again.');return false;}
  helpSay(q,'user');
  const answer=helpAnswer(q); helpSay(answer);
+ return true;
 }
 window.sendWithdrawalSupportDetails=async(requestedPoints)=>{
  if(!currentUser||!supabase)throw new Error('Please sign in before sending your points enquiry.');
@@ -335,7 +336,7 @@ window.sendWithdrawalSupportDetails=async(requestedPoints)=>{
  const name=profileResult.data?.full_name||currentUser.user_metadata?.full_name||'Member';
  const email=profileResult.data?.email||currentUser.email||'Not available';
  const messageText='Points support enquiry\\nName: '+name+'\\nEmail: '+email+'\\nAvailable points: '+balance.toLocaleString()+'\\nPoints to discuss: '+requestedPoints.toLocaleString()+'\\nPlease review this member’s points enquiry and reply in this chat. This is not a cash or payment request.';
- await submitSupportQuestion(messageText);
+ const sent=await submitSupportQuestion(messageText);if(!sent)throw new Error('The chatbot could not save your message. Please try again.');
 };
 async function loadAdminSupport(){
  const host=$('adminSupportInbox');if(!host||!supabase||!currentUser)return;
