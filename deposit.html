@@ -643,5 +643,20 @@ document.getElementById('publicDepositAsset')?.addEventListener('change',updateP
     input.focus();
   }
   if(typeof window.openDepositChat!=='function')window.openDepositChat=openDepositSupport;
+
+  /* Capture the two deposit buttons before inline handlers run. This keeps chat opening
+     independent of whether the page's Supabase module has initialized successfully. */
+  document.addEventListener('click',function(event){
+    const button=event.target&&event.target.closest
+      ? event.target.closest('button[onclick="continueDepositToChat()"],button[onclick="continuePublicDepositToChat()"]')
+      : null;
+    if(!button)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const isPublic=button.getAttribute('onclick')==='continuePublicDepositToChat()';
+    const amount=isPublic?(Number(window.publicSelectedDepositValue)||0):(Number(window.selectedDepositValue)||0);
+    const asset=document.getElementById(isPublic?'publicDepositAsset':'depositAsset');
+    openDepositSupport(amount,asset?asset.value:'USDT');
+  },true);
 })();
 </script></body></html>
