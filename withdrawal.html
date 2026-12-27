@@ -548,8 +548,13 @@ setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSup
 </script><script>
 (function(){
  const route="withdrawal",target="withdrawal";
- const run=async()=>{if(window.openMemberArea)await window.openMemberArea(target);};
+ const account=document.getElementById("account");
+ const signedOut=document.getElementById("signedOut");
  const signedIn=document.getElementById("signedIn");
+ // Show the sign-in panel immediately; do not wait for the Supabase session check.
+ account?.classList.remove("hidden");
+ if(signedIn?.classList.contains("hidden"))signedOut?.classList.remove("hidden");
+ const run=async()=>{if(window.openMemberArea)await window.openMemberArea(target);};
  if(signedIn&&window.MutationObserver){const observer=new MutationObserver(()=>{if(!signedIn.classList.contains("hidden"))run();});observer.observe(signedIn,{attributes:true,attributeFilter:["class"]});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
  window.addEventListener("pageshow",run);
