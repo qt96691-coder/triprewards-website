@@ -354,7 +354,8 @@ window.sendWithdrawalSupportDetails=async(requestedPoints,supportType='balance')
  if(!Number.isInteger(requestedPoints)||requestedPoints<1||requestedPoints>balance)throw new Error('Requested points must be between 1 and your available balance ('+balance.toLocaleString()+').');
  const name=profileResult.data?.full_name||currentUser.user_metadata?.full_name||'Member';
  const email=profileResult.data?.email||currentUser.email||'Not available';
- const topicLabels={balance:'Balance review',points:'Points question',account:'Account help'};\n const messageText='Points and account support request\\nTopic: '+(topicLabels[supportType]||topicLabels.balance)+'\\nName: '+name+'\\nEmail: '+email+'\\nAvailable points: '+balance.toLocaleString()+'\\nPoints to discuss: '+requestedPoints.toLocaleString()+'\\nPlease review this member’s request and reply in this chat. This is not a cash or payment request.';
+ const topicLabels={balance:'Balance review',points:'Points question',account:'Account help'};
+ const messageText='Points and account support request\\nTopic: '+(topicLabels[supportType]||topicLabels.balance)+'\\nName: '+name+'\\nEmail: '+email+'\\nAvailable points: '+balance.toLocaleString()+'\\nPoints to discuss: '+requestedPoints.toLocaleString()+'\\nPlease review this member’s request and reply in this chat. This is not a cash or payment request.';
  const sent=await submitSupportQuestion(messageText);if(!sent)throw new Error('The chatbot could not save your message. Please try again.');
 };
 async function loadAdminSupport(){
