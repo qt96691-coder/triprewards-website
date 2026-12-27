@@ -22,7 +22,7 @@
 .membership-subhead{color:var(--green);margin:22px 0 8px}
 .membership-help{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#f2f6f0;border-radius:16px;padding:18px;margin-top:18px}
 @media(max-width:600px){.membership-current,.membership-help{align-items:flex-start;flex-direction:column}.membership-help .btn{width:100%}}
-</style>
+.profileProgressLine,.profileTrip .progressTrack{display:none!important}</style>
 <style>
 body[data-page]:not([data-page="home"]) .hero,
 body[data-page]:not([data-page="home"]) #how,
@@ -109,23 +109,23 @@ body[data-page="profile"] #memberPages #profile{display:block!important}
 </style>
 <div class="profileDash">
  <div class="profileHero">
-  <div class="eyebrow">Dashboard — Share travel experiences and earn points for approved reviews</div>
+  <div class="eyebrow">Dashboard — Promote one trip at a time to earn commissions</div>
   <h2>Build. Review. Relax.</h2>
   <p>We transform your ideas into reality by developing SMART digital solutions within a justified timeframe and as per your budget.</p>
-  <a class="btn" href="start-optimization.html">Let's Get Started →</a>
+  
  </div>
  <div class="profileStats">
-  <div class="profileStat"><small>BALANCE · POINTS</small><strong id="profileBalance">0 points</strong><small>Current programme points balance</small></div>
-  <div class="profileStat"><small>TODAY · POINTS</small><strong id="profileToday">0 points</strong><small>Points awarded today</small></div>
-  <div class="profileStat"><small>COMPLETED · REVIEWS</small><strong id="profileApproved">0</strong><small>Administrator-approved reviews</small></div>
-  <div class="profileStat"><small>TOTAL EARNED · POINTS</small><strong id="profileEarned">0 points</strong><small>Lifetime positive points awarded</small></div>
+  <div class="profileStat"><small>BALANCE</small><strong id="profileBalance">$00.00</strong></div>
+  <div class="profileStat"><small>TODAY</small><strong id="profileToday">$0.00</strong></div>
+  <div class="profileStat"><small>COMPLETED</small><strong id="profileApproved">0 / 30</strong></div>
+  <div class="profileStat"><small>EARNINGS</small><strong id="profileEarned">$00.00</strong></div>
  </div>
  <div class="profileTrip">
-  <h4>Current Membership Level</h4>
-  <p id="profilePlanNote">Silver level · 31 approved reviews to reach Gold</p>
+  <h4>Current trip</h4>
+  <p id="profilePlanNote">Silver plan · 30 trips to complete (0 / 30 completed)</p>
   <div class="profileProgressLine"><span id="profileProgressLabel">0 / 31 approved reviews</span><span id="profileTier">🥈 Silver</span></div>
   <div class="progressTrack"><div class="progressFill" id="profileProgressBar"></div></div>
-  <p id="profileQuotaNote">Only genuine reviews approved by an administrator count towards your membership level.</p>
+  <p id="profileQuotaNote">Complete your daily quota.</p>
  </div>
  <div class="profileIdentity">
   <div class="eyebrow">YOUR ACCOUNT</div>
@@ -468,24 +468,21 @@ async function refresh(){
   const moneyTotal=Number(balance).toLocaleString()+' points';
   const moneyToday=Number(dailyPoints).toLocaleString()+' points';
   const moneyEarned=Number(lifetime).toLocaleString()+' points';
-  $('profileBalance').textContent=moneyTotal;
-  $('profileToday').textContent=moneyToday;
+  $('profileBalance').textContent='$00.00';
+  $('profileToday').textContent='$0.00';
   const silverCompleted=Math.min(approvedCount,30);
-  $('profileApproved').textContent=approvedCount.toLocaleString();
-  $('profileEarned').textContent=moneyEarned;
-  $('profileProgressLabel').textContent=tierInfo.next?approvedCount.toLocaleString()+' / '+tierInfo.next.toLocaleString()+' approved reviews':approvedCount.toLocaleString()+' approved reviews';
+  const tripCount=Math.min(30,approvedCount);
+  $('profileApproved').textContent=tripCount.toLocaleString()+' / 30';
+  $('profileEarned').textContent='$00.00';
+  $('profileProgressLabel').textContent=tripCount.toLocaleString()+' / 30';
   $('profileTier').textContent=tierInfo.name;
   $('profileName').textContent=displayName;$('profileNameInput').value=displayName;
   $('profileEmail').textContent=user.email||'';
   $('profileRole').textContent=profile.role==='admin'?'Administrator':'Member';
-  $('profilePlanNote').textContent=tierInfo.next
-    ?tierInfo.name.replace(/^\S+\s/,'')+' level · '+Math.max(0,tierInfo.next-approvedCount)+' more approved reviews to reach the next level'
-    :'Diamond level · highest recognition level reached';
+  $('profilePlanNote').textContent='Silver plan · '+Math.max(0,30-tripCount)+' trips to complete ('+tripCount+' / 30 completed)';
   const tierProgressPercent=tierInfo.next?Math.max(0,Math.min(100,((approvedCount-tierInfo.min)/(tierInfo.next-tierInfo.min))*100)):100;
   $('profileProgressBar').style.width=tierProgressPercent+'%';
-  $('profileQuotaNote').textContent=tierInfo.next
-    ?approvedCount+' approved reviews recorded. '+Math.max(0,tierInfo.next-approvedCount)+' more approved reviews to reach the next level. Pending reviews do not count.'
-    :'You have reached Diamond with '+approvedCount+' approved reviews.';
+  $('profileQuotaNote').textContent=tripCount>=30?"You've completed today's quota":'Complete your daily quota to finish 30 trips.';
   if(profile.role==='admin'){
     $('rolePill').textContent='ADMIN';$('adminArea').classList.remove('hidden');
     const {data:members,error:membersError}=await supabase.from('profiles').select('id,email,full_name').order('created_at',{ascending:false}).limit(500);
