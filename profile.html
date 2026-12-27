@@ -102,19 +102,30 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
 </div></section><div id="memberPages" class="panel hidden" style="margin:20px 0">
 <section id="profile" class="memberPage hidden">
 <style>
-.profileDash{display:grid;gap:15px}.profileHero{background:linear-gradient(135deg,#123c32,#286044);color:#fff;border-radius:20px;padding:24px}.profileHero .eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:850;color:#c9ef76;text-transform:uppercase}.profileHero h2{font-size:clamp(27px,5vw,38px);line-height:1.08;margin:9px 0;color:#fff}.profileHero p{color:#d5e3dc;margin:8px 0 17px}.profileStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profileStat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.profileStat small{color:var(--muted);font-weight:800}.profileStat strong{display:block;color:var(--green);font-size:clamp(23px,4vw,31px);margin-top:6px;overflow-wrap:anywhere}.profileTrip{background:#f1f6ee;border:1px solid #dce8d9;border-radius:17px;padding:18px}.profileTrip h4{margin:0 0 7px;color:var(--green);font-size:18px}.profileTrip p{margin:5px 0;color:#526459}.profileIdentity{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;color:#526459;overflow-wrap:anywhere}@media(max-width:480px){.profileHero{padding:19px}.profileStats{gap:9px}.profileStat{padding:13px}}
+.profileDash{display:grid;gap:15px}.profileHero{background:linear-gradient(135deg,#123c32,#286044);color:#fff;border-radius:20px;padding:24px}.profileHero .eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:850;color:#c9ef76;text-transform:uppercase}.profileHero h2{font-size:clamp(27px,5vw,38px);line-height:1.08;margin:9px 0;color:#fff}.profileHero p{color:#d5e3dc;margin:8px 0 17px}.profileStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profileStat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.profileStat small{color:var(--muted);font-weight:800}.profileStat strong{display:block;color:var(--green);font-size:clamp(23px,4vw,31px);margin-top:6px;overflow-wrap:anywhere}.profileTrip{background:#f1f6ee;border:1px solid #dce8d9;border-radius:17px;padding:18px}.profileTrip h4{margin:0 0 7px;color:var(--green);font-size:18px}.profileTrip p{margin:5px 0;color:#526459}.profileIdentity{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;color:#526459;overflow-wrap:anywhere}.profileProgressLine{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:800;color:var(--green);margin-top:12px}.profileFine{font-size:12px;color:#718078;margin-top:10px}@media(max-width:480px){.profileHero{padding:19px}.profileStats{gap:9px}.profileStat{padding:13px}}
 </style>
 <div class="profileDash">
- <div class="profileHero"><div class="eyebrow">Member dashboard</div><h2>Promote one trip at a time</h2><p><b>Build. Review. Relax.</b><br>Share genuine trip experiences and earn programme points when eligible contributions are approved.</p><a class="btn" href="start-optimization.html">Let's Get Started →</a></div>
- <div class="profileStats">
-  <div class="profileStat"><small>ACCOUNT BALANCE</small><strong id="profileBalance">$0.00</strong><small>1 point = $1</small></div>
-  <div class="profileStat"><small>EARNED TODAY</small><strong id="profileToday">$0.00</strong><small>From approved activity</small></div>
-  <div class="profileStat"><small>APPROVED REVIEWS</small><strong id="profileApproved">0</strong><small>Completed contributions</small></div>
-  <div class="profileStat"><small>MEMBERSHIP LEVEL</small><strong id="profileTier">🥈 Silver</strong><small id="profileProgress">0 approved reviews</small></div>
+ <div class="profileHero">
+  <div class="eyebrow">Dashboard</div>
+  <h2>Promote one trip at a time to earn programme points</h2>
+  <p><b>Build. Review. Relax.</b><br>We transform your ideas into reality by developing SMART digital solutions within a justified timeframe and as per your budget.</p>
+  <a class="btn" href="start-optimization.html">Let's Get Started →</a>
  </div>
- <div class="profileTrip"><h4>Current level progress</h4><p id="profilePlanNote">Silver level · 31 approved reviews needed for Gold.</p><div class="progressTrack"><div class="progressFill" id="profileProgressBar"></div></div><p id="profileQuotaNote">Submit genuine reviews for places you have visited. Pending reviews do not count until approved.</p></div>
+ <div class="profileStats">
+  <div class="profileStat"><small>POINTS BALANCE</small><strong id="profileBalance">0</strong><small>Programme points · not cash</small></div>
+  <div class="profileStat"><small>POINTS TODAY</small><strong id="profileToday">0</strong><small>Points earned today</small></div>
+  <div class="profileStat"><small>COMPLETED</small><strong id="profileApproved">0 / 30</strong><small>Approved reviews</small></div>
+  <div class="profileStat"><small>POINTS EARNED</small><strong id="profileEarned">0</strong><small>Total positive points</small></div>
+ </div>
+ <div class="profileTrip">
+  <h4>Current trip</h4>
+  <p id="profilePlanNote">Silver plan · 30 approved reviews in this level</p>
+  <div class="profileProgressLine"><span id="profileProgressLabel">0 / 30 completed</span><span id="profileTier">🥈 Silver</span></div>
+  <div class="progressTrack"><div class="progressFill" id="profileProgressBar"></div></div>
+  <p id="profileQuotaNote">Complete genuine reviews of places you have visited. Reviews count after administrator approval.</p>
+ </div>
  <div class="profileIdentity">Account: <b id="profileName">—</b><br>Email: <b id="profileEmail">—</b><br>Account type: <b id="profileRole">Member</b></div>
- <p class="muted">Points are programme points, not money. Cash commissions, earnings and withdrawals are not enabled.</p>
+ <p class="profileFine">Programme points are not money. They have no cash value and cannot be withdrawn or paid as commissions.</p>
 </div></section>
 <section id="invitation" class="memberPage hidden"><h3>Invitation Code</h3><p class="muted">Share your invitation link with someone you know. Referrals are reviewed by an administrator before approval.</p><label class="field">Your referral code<input id="myReferralCode" readonly></label><label class="field">Your invitation link<input id="referralLink" readonly></label><button class="btn dark" type="button" onclick="copyReferralLink()">Copy invitation link</button><p class="muted" id="referralStatus"></p></section>
 <section id="record" class="memberPage hidden"><h3>My Review Record</h3><p class="muted">Your submitted reviews and their approval status.</p><div id="myReviewRecord">Loading review record…</div></section>
@@ -393,7 +404,7 @@ async function refresh(){
   const entries=rows||[], balance=entries.reduce((n,x)=>n+Number(x.delta),0), lifetime=entries.reduce((n,x)=>n+Math.max(0,Number(x.delta)),0);
   const now=new Date(),dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const dailyPoints=entries.filter(x=>new Date(x.created_at)>=dayStart&&Number(x.delta)>0).reduce((n,x)=>n+Number(x.delta),0);
-  const pointNumber=Math.max(0,Number(balance)),pointTotal='$'+pointNumber.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),dailyTotal='$'+dailyPoints.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pointNumber=Math.max(0,Number(balance)),pointTotal=pointNumber.toLocaleString(),dailyTotal=dailyPoints.toLocaleString();
   const displayName=(profile.full_name||user.user_metadata?.full_name||user.email?.split('@')[0]||'Member').trim();
   $('dashboardUsername').textContent=displayName;$('dashboardEmail').textContent=user.email||'';
   $('dashboardDailyPoints').textContent=dailyTotal;$('dashboardTotalPoints').textContent=pointTotal;
@@ -406,12 +417,14 @@ async function refresh(){
   const tierInfo=approvedCount>=80?{name:'💎 Diamond',next:null,min:80}:{name:approvedCount>=50?'💠 Platinum':approvedCount>=31?'🥇 Gold':'🥈 Silver',next:approvedCount>=50?80:approvedCount>=31?50:31,min:approvedCount>=50?50:approvedCount>=31?31:0};
   $('profileBalance').textContent=pointTotal;
   $('profileToday').textContent=dailyTotal;
-  $('profileApproved').textContent=approvedCount.toLocaleString();
+  $('profileApproved').textContent=approvedCount.toLocaleString()+' / 30';
+  $('profileEarned').textContent=lifetime.toLocaleString();
+  $('profileProgressLabel').textContent=Math.min(approvedCount,30).toLocaleString()+' / 30 completed';
   $('profileTier').textContent=tierInfo.name;
   $('profileProgress').textContent=approvedCount.toLocaleString()+' approved reviews';
   $('profilePlanNote').textContent=tierInfo.next?(tierInfo.name.replace(/^\\S+\\s/,'')+' level · '+Math.max(0,tierInfo.next-approvedCount)+' approved reviews to next level'):'Diamond level · highest membership level reached';
-  $('profileProgressBar').style.width=tierInfo.next?Math.max(0,Math.min(100,((approvedCount-tierInfo.min)/(tierInfo.next-tierInfo.min))*100))+'%':'100%';
-  $('profileQuotaNote').textContent=approvedCount+' approved reviews completed. Pending reviews do not count until approved.';
+  $('profileProgressBar').style.width=Math.max(0,Math.min(100,(approvedCount/30)*100))+'%';
+  $('profileQuotaNote').textContent=approvedCount>=30?'You have completed 30 approved reviews in the Silver level. Your next level is Gold.':approvedCount+' of 30 approved reviews completed for Silver. Pending reviews do not count until approved.';
   if(profile.role==='admin'){
     $('rolePill').textContent='ADMIN';$('adminArea').classList.remove('hidden');
     const {data:members,error:membersError}=await supabase.from('profiles').select('id,email,full_name').order('created_at',{ascending:false}).limit(500);
