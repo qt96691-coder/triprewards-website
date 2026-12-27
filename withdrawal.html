@@ -118,24 +118,37 @@ body[data-page="withdrawal"] header .links{display:none!important}
 <section id="withdrawal" class="memberPage">
 <style>
 #withdrawal .withdraw-wrap{max-width:760px;margin:0 auto}
-#withdrawal .withdraw-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 34px rgba(20,55,38,.07)}
-#withdrawal .withdraw-title{font-size:clamp(27px,4vw,36px);color:var(--green);margin:0 0 5px}
-#withdrawal .withdraw-sub{color:var(--muted);margin:0 0 18px}
-#withdrawal .withdraw-balance{background:#123c32;color:#fff;border-radius:15px;padding:18px;margin:18px 0}
-#withdrawal .withdraw-balance strong{display:block;color:#c9ef76;font-size:30px;margin:5px 0}
+#withdrawal .withdraw-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 14px 38px rgba(20,55,38,.08)}
+#withdrawal .withdraw-eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:900;color:#718078;text-transform:uppercase}
+#withdrawal .withdraw-title{font-size:clamp(28px,4vw,36px);color:var(--green);margin:7px 0}
+#withdrawal .withdraw-sub{color:var(--muted);margin:0 0 20px}
+#withdrawal .withdraw-balance{background:linear-gradient(135deg,#123c32,#245d48);color:#fff;border-radius:17px;padding:20px;margin:18px 0}
+#withdrawal .withdraw-balance strong{display:block;color:#c9ef76;font-size:clamp(30px,6vw,38px);margin:5px 0}
+#withdrawal .withdraw-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
+#withdrawal .withdraw-tab{border:1px solid #dce5dc;border-radius:12px;background:#fff;color:#53655b;padding:13px 8px;font-size:12px;font-weight:850;cursor:pointer}
+#withdrawal .withdraw-tab.active{background:#123c32;color:#fff;border-color:#123c32}
 #withdrawal .withdraw-field{display:block;margin:15px 0;color:#506057;font-size:12px;font-weight:850;letter-spacing:.04em}
 #withdrawal .withdraw-field input{display:block;width:100%;box-sizing:border-box;padding:14px;border:1px solid #dce5dc;border-radius:11px;margin-top:7px;background:#fff;color:var(--ink);font:inherit}
-#withdrawal .withdraw-submit{width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;padding:15px;font-weight:850;font-size:14px;margin-top:10px;cursor:pointer}
 #withdrawal .withdraw-note{background:#f1f6ee;border:1px solid #dce8d9;border-radius:13px;padding:14px;color:#496052;font-size:13px;margin:15px 0}
+#withdrawal .withdraw-submit{width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;padding:15px;font-weight:850;font-size:14px;margin-top:10px;cursor:pointer}
+#withdrawal .withdraw-submit:disabled{opacity:.6;cursor:wait}
 #withdrawal .withdraw-status{margin-top:12px}
+@media(max-width:430px){#withdrawal .withdraw-tabs{gap:6px}#withdrawal .withdraw-tab{font-size:11px;padding:11px 5px}}
 </style>
 <div class="withdraw-wrap"><div class="withdraw-card">
-<h3 class="withdraw-title">Withdrawal Support</h3>
-<p class="withdraw-sub">Check your points balance and contact Customer Service.</p>
-<div class="withdraw-balance"><span style="font-size:12px;opacity:.85;font-weight:800;letter-spacing:.05em">YOUR AVAILABLE POINTS</span><strong id="withdrawAvailablePoints">Sign in to view</strong><span style="font-size:12px;opacity:.85">Your current points from approved activity.</span></div>
-<label class="withdraw-field">POINTS YOU WANT TO ASK ABOUT<input id="withdrawRequestedPoints" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter points amount"></label>
-<div class="withdraw-note">Your request details will be sent to Customer Service in the chatbot and shown in the Admin Support Inbox. This is a points-support enquiry only; it does not transfer money or deduct points.</div>
-<button class="withdraw-submit" id="withdrawContactSupport" type="button">Open Chatbot & Send Details</button>
+<div class="withdraw-eyebrow">Member account</div>
+<h3 class="withdraw-title">Points & Account Support</h3>
+<p class="withdraw-sub">View your verified points balance and send a support request to the admin team.</p>
+<div class="withdraw-balance"><span style="font-size:12px;opacity:.88;font-weight:850;letter-spacing:.06em">AVAILABLE PROGRAMME POINTS</span><strong id="withdrawAvailablePoints">Sign in to view</strong><span style="font-size:12px;opacity:.85">Live total from your points activity ledger.</span></div>
+<div class="withdraw-eyebrow">Choose your support topic</div>
+<div class="withdraw-tabs" role="group" aria-label="Support topic">
+<button class="withdraw-tab active" type="button" data-support-type="balance">Balance review</button>
+<button class="withdraw-tab" type="button" data-support-type="points">Points question</button>
+<button class="withdraw-tab" type="button" data-support-type="account">Account help</button>
+</div>
+<label class="withdraw-field">POINTS AMOUNT TO DISCUSS<input id="withdrawRequestedPoints" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter points amount"></label>
+<div class="withdraw-note">This form sends a real support message to the Admin Support Inbox and opens the chatbot. Points are programme points, not cash. No money or cryptocurrency is transferred, and submitting this request does not deduct points.</div>
+<button class="withdraw-submit" id="withdrawContactSupport" type="button">Submit Request & Open Chatbot</button>
 <p class="status withdraw-status" id="withdrawSupportStatus" aria-live="polite"></p>
 </div></div>
 <script>
@@ -143,24 +156,29 @@ body[data-page="withdrawal"] header .links{display:none!important}
  const root=document.getElementById('withdrawal');
  if(!root||root.dataset.supportReady==='1')return;
  root.dataset.supportReady='1';
+ let supportType='balance';
  const balanceSource=document.getElementById('balance');
  const display=root.querySelector('#withdrawAvailablePoints');
  const syncBalance=()=>{if(display&&balanceSource){const raw=(balanceSource.textContent||'').trim();const value=Number(raw.replace(/,/g,''));display.textContent=raw!==''&&Number.isFinite(value)?Math.max(0,Math.floor(value)).toLocaleString()+' points':'Sign in to view';}};
  syncBalance();
  if(balanceSource&&display)new MutationObserver(syncBalance).observe(balanceSource,{childList:true,characterData:true,subtree:true});
+ root.querySelectorAll('[data-support-type]').forEach(tab=>tab.addEventListener('click',()=>{
+  supportType=tab.dataset.supportType;
+  root.querySelectorAll('[data-support-type]').forEach(x=>x.classList.toggle('active',x===tab));
+ }));
  root.querySelector('#withdrawContactSupport')?.addEventListener('click',async()=>{
   const status=root.querySelector('#withdrawSupportStatus');
   const button=root.querySelector('#withdrawContactSupport');
   const requested=Number(root.querySelector('#withdrawRequestedPoints').value);
   if(!Number.isInteger(requested)||requested<1){status.textContent='Enter a valid points amount first.';return;}
-  button.disabled=true;status.textContent='Opening Customer Service…';
+  button.disabled=true;status.textContent='Sending your request to Customer Service…';
   try{
    if(typeof window.openFinanceHelp!=='function')throw new Error('Chatbot is still loading. Please try again.');
    await window.openFinanceHelp('withdrawal');
    if(typeof window.sendWithdrawalSupportDetails!=='function')throw new Error('Please sign in first, then send your points enquiry.');
-   await window.sendWithdrawalSupportDetails(requested);
-   status.textContent='Your points enquiry has been sent to Customer Service.';
-  }catch(e){status.textContent=e.message||'Could not send your enquiry. Please try again.';}
+   await window.sendWithdrawalSupportDetails(requested,supportType);
+   status.textContent='Your request was saved in the Admin Support Inbox.';
+  }catch(e){status.textContent=e.message||'Could not send your request. Please try again.';}
   finally{button.disabled=false;}
  });
 })();
@@ -324,7 +342,7 @@ async function submitSupportQuestion(q){
  const answer=helpAnswer(q); helpSay(answer);
  return true;
 }
-window.sendWithdrawalSupportDetails=async(requestedPoints)=>{
+window.sendWithdrawalSupportDetails=async(requestedPoints,supportType='balance')=>{
  if(!currentUser||!supabase)throw new Error('Please sign in before sending your points enquiry.');
  const [profileResult,ledgerResult]=await Promise.all([
   supabase.from('profiles').select('full_name,email').eq('id',currentUser.id).single(),
@@ -336,7 +354,7 @@ window.sendWithdrawalSupportDetails=async(requestedPoints)=>{
  if(!Number.isInteger(requestedPoints)||requestedPoints<1||requestedPoints>balance)throw new Error('Requested points must be between 1 and your available balance ('+balance.toLocaleString()+').');
  const name=profileResult.data?.full_name||currentUser.user_metadata?.full_name||'Member';
  const email=profileResult.data?.email||currentUser.email||'Not available';
- const messageText='Points support enquiry\\nName: '+name+'\\nEmail: '+email+'\\nAvailable points: '+balance.toLocaleString()+'\\nPoints to discuss: '+requestedPoints.toLocaleString()+'\\nPlease review this member’s points enquiry and reply in this chat. This is not a cash or payment request.';
+ const topicLabels={balance:'Balance review',points:'Points question',account:'Account help'};\n const messageText='Points and account support request\\nTopic: '+(topicLabels[supportType]||topicLabels.balance)+'\\nName: '+name+'\\nEmail: '+email+'\\nAvailable points: '+balance.toLocaleString()+'\\nPoints to discuss: '+requestedPoints.toLocaleString()+'\\nPlease review this member’s request and reply in this chat. This is not a cash or payment request.';
  const sent=await submitSupportQuestion(messageText);if(!sent)throw new Error('The chatbot could not save your message. Please try again.');
 };
 async function loadAdminSupport(){
