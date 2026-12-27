@@ -529,7 +529,18 @@ function helpAnswer(raw){const q=raw.toLowerCase();
  return 'I do not have an answer for that question yet. Try asking about “points”, “membership levels”, “reviews”, “referrals”, or “accounts”. You can also describe your issue here so the admin team can review it and reply in this chat.';
 }
 function helpOpen(open){helpPanel.classList.toggle('hidden',!open);helpPanel.setAttribute('aria-hidden',String(!open));helpLaunch.setAttribute('aria-expanded',String(open));if(open)document.getElementById('helpInput').focus();}
-window.openDepositChat=async(amount,asset)=>{const value=Number(amount)||0;const selectedAsset=String(asset||'USDT');const message=value>0?'I selected a deposit demo option: 
+window.openDepositChat=async(amount,asset)=>{
+ const value=Number(amount)||0;
+ const selectedAsset=String(asset||'USDT');
+ const message=value>0
+  ? 'I selected a deposit demo option: $'+value.toLocaleString('en-US',{maximumFractionDigits:2})+' using '+selectedAsset+'. Please explain the demo process. I understand this is not a payment request and no funds are being sent.'
+  : 'I need help choosing a deposit demo option. No payment or transfer is being made.';
+ helpOpen(true);
+ const input=document.getElementById('helpInput');
+ input.value='';
+ await submitSupportQuestion(message);
+};
+window.openFinanceHelp=async(kind)=>{
  const isDeposit=kind==='deposit';
  await window.openMemberArea(isDeposit?'deposit':'withdrawal');
  const input=document.getElementById('helpInput');
