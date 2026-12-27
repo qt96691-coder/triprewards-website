@@ -76,6 +76,11 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
 /* Keep the account overview off the withdrawal screen only. */
 body[data-page="withdrawal"] .member-overview{display:none!important}
 </style>
+<style id="withdrawal-standalone-route">
+body[data-page="withdrawal"] main>section:not(#withdrawal){display:none!important}
+body[data-page="withdrawal"] #withdrawal{display:block!important}
+body[data-page="withdrawal"] header .links{display:none!important}
+</style>
 </head>
 <body id="home" data-page="withdrawal">
 <header><div class="wrap nav"><button class="menuToggle hidden" id="menuToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">☰</button><a class="brand" href="#"><i>✦</i>TripAdvisor Rewards</a><nav class="links"><a href="#how">Website details</a><a href="#account" onclick="openMemberArea()">My account</a></nav><button class="btn" id="authCta" type="button" onclick="openMemberArea()">Sign in / Join</button></div></header>
@@ -505,16 +510,19 @@ document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',a
 setInterval(()=>{if(currentUser&&!helpPanel.classList.contains('hidden'))loadSupportConversation();if(currentUser&&!$('adminArea').classList.contains('hidden'))loadAdminSupport();},15000);
 </script><script>
 (function(){
- const route="withdrawal",target="withdrawal";
- const account=document.getElementById("account");
- const signedOut=document.getElementById("signedOut");
- const signedIn=document.getElementById("signedIn");
- // Show the sign-in panel immediately; do not wait for the Supabase session check.
- account?.classList.remove("hidden");
- if(signedIn?.classList.contains("hidden"))signedOut?.classList.remove("hidden");
- const run=async()=>{if(window.openMemberArea)await window.openMemberArea(target);};
- if(signedIn&&window.MutationObserver){const observer=new MutationObserver(()=>{if(!signedIn.classList.contains("hidden"))run();});observer.observe(signedIn,{attributes:true,attributeFilter:["class"]});}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
- window.addEventListener("pageshow",run);
+ const showWithdrawal=()=>{
+  const main=document.querySelector("main");
+  const page=document.getElementById("withdrawal");
+  if(!main||!page)return;
+  // Put the empty Withdrawal screen outside the signed-in dashboard.
+  main.prepend(page);
+  page.classList.remove("hidden");
+  document.getElementById("account")?.classList.add("hidden");
+  document.getElementById("authCta")?.classList.add("hidden");
+  document.getElementById("menuToggle")?.classList.add("hidden");
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showWithdrawal,{once:true});
+ else showWithdrawal();
+ window.addEventListener("pageshow",showWithdrawal);
 })();
 </script></body></html>
