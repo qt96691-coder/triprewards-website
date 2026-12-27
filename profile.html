@@ -113,15 +113,15 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
   <a class="btn" href="start-optimization.html">Let's Get Started →</a>
  </div>
  <div class="profileStats">
-  <div class="profileStat"><small>BALANCE</small><strong id="profileBalance">$0.00</strong><small>At $1 per approved point</small></div>
-  <div class="profileStat"><small>TODAY</small><strong id="profileToday">$0.00</strong><small>Today’s approved earnings</small></div>
-  <div class="profileStat"><small>COMPLETED</small><strong id="profileApproved">0 / 30</strong><small>Approved reviews</small></div>
-  <div class="profileStat"><small>EARNINGS</small><strong id="profileEarned">$0.00</strong><small>Total approved earnings</small></div>
+  <div class="profileStat"><small>POINTS BALANCE</small><strong id="profileBalance">0 points</strong><small>Approved programme points only</small></div>
+  <div class="profileStat"><small>POINTS TODAY</small><strong id="profileToday">0 points</strong><small>Points from today’s approved activity</small></div>
+  <div class="profileStat"><small>APPROVED REVIEWS</small><strong id="profileApproved">0</strong><small>Reviews approved by an administrator</small></div>
+  <div class="profileStat"><small>LIFETIME POINTS</small><strong id="profileEarned">0 points</strong><small>Total positive points awarded</small></div>
  </div>
  <div class="profileTrip">
-  <h4>Current trip</h4>
-  <p id="profilePlanNote">Silver plan · 30 approved reviews in this level</p>
-  <div class="profileProgressLine"><span id="profileProgressLabel">0 / 30 completed</span><span id="profileTier">🥈 Silver</span></div>
+  <h4>Membership progress</h4>
+  <p id="profilePlanNote">Silver level · 31 approved reviews to reach Gold</p>
+  <div class="profileProgressLine"><span id="profileProgressLabel">0 approved reviews</span><span id="profileTier">🥈 Silver</span></div>
   <div class="progressTrack"><div class="progressFill" id="profileProgressBar"></div></div>
   <p id="profileQuotaNote">Complete genuine reviews of places you have visited. Reviews count after administrator approval.</p>
  </div>
@@ -456,27 +456,27 @@ async function refresh(){
   renderTier(approvedReviewCount||0);
   const approvedCount=approvedReviewCount||0;
   const tierInfo=approvedCount>=80?{name:'💎 Diamond',next:null,min:80}:{name:approvedCount>=50?'💠 Platinum':approvedCount>=31?'🥇 Gold':'🥈 Silver',next:approvedCount>=50?80:approvedCount>=31?50:31,min:approvedCount>=50?50:approvedCount>=31?31:0};
-  const moneyTotal='$'+Number(balance).toFixed(2);
-  const moneyToday='$'+Number(dailyPoints).toFixed(2);
-  const moneyEarned='$'+Number(lifetime).toFixed(2);
+  const moneyTotal=Number(balance).toLocaleString()+' points';
+  const moneyToday=Number(dailyPoints).toLocaleString()+' points';
+  const moneyEarned=Number(lifetime).toLocaleString()+' points';
   $('profileBalance').textContent=moneyTotal;
   $('profileToday').textContent=moneyToday;
   const silverCompleted=Math.min(approvedCount,30);
-  $('profileApproved').textContent=silverCompleted.toLocaleString()+' / 30';
+  $('profileApproved').textContent=approvedCount.toLocaleString();
   $('profileEarned').textContent=moneyEarned;
-  $('profileProgressLabel').textContent=silverCompleted.toLocaleString()+' / 30 completed';
+  $('profileProgressLabel').textContent=approvedCount.toLocaleString()+' approved reviews';
   $('profileTier').textContent=tierInfo.name;
   $('profileName').textContent=displayName;
   $('profileEmail').textContent=user.email||'';
   $('profileRole').textContent=profile.role==='admin'?'Administrator':'Member';
-  $('profilePlanNote').textContent=approvedCount<=30
-    ?'Silver plan · 30 approved reviews to complete ('+silverCompleted+' / 30 completed)'
-    :tierInfo.next?(tierInfo.name.replace(/^\\S+\\s/,'')+' plan · '+Math.max(0,tierInfo.next-approvedCount)+' approved reviews to next level')
-    :'Diamond plan · highest membership level reached';
-  $('profileProgressBar').style.width=Math.max(0,Math.min(100,(approvedCount/30)*100))+'%';
-  $('profileQuotaNote').textContent=approvedCount>=30
-    ?'You have completed today’s Silver plan target: 30 of 30 approved reviews. Your next membership level is Gold.'
-    :approvedCount+' of 30 approved reviews completed for Silver. Pending reviews do not count until approved.';
+  $('profilePlanNote').textContent=tierInfo.next
+    ?tierInfo.name.replace(/^\\S+\\s/,'')+' level · '+Math.max(0,tierInfo.next-approvedCount)+' more approved reviews to reach the next level'
+    :'Diamond level · highest recognition level reached';
+  const tierProgressPercent=tierInfo.next?Math.max(0,Math.min(100,((approvedCount-tierInfo.min)/(tierInfo.next-tierInfo.min))*100)):100;
+  $('profileProgressBar').style.width=tierProgressPercent+'%';
+  $('profileQuotaNote').textContent=tierInfo.next
+    ?approvedCount+' approved reviews recorded. '+Math.max(0,tierInfo.next-approvedCount)+' more approved reviews to reach the next level. Pending reviews do not count.'
+    :'You have reached Diamond with '+approvedCount+' approved reviews.';
   if(profile.role==='admin'){
     $('rolePill').textContent='ADMIN';$('adminArea').classList.remove('hidden');
     const {data:members,error:membersError}=await supabase.from('profiles').select('id,email,full_name').order('created_at',{ascending:false}).limit(500);
