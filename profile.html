@@ -470,7 +470,7 @@ async function refresh(){
   $('profileEmail').textContent=user.email||'';
   $('profileRole').textContent=profile.role==='admin'?'Administrator':'Member';
   $('profilePlanNote').textContent=tierInfo.next
-    ?tierInfo.name.replace(/^\\S+\\s/,'')+' level · '+Math.max(0,tierInfo.next-approvedCount)+' more approved reviews to reach the next level'
+    ?tierInfo.name.replace(/^\S+\s/,'')+' level · '+Math.max(0,tierInfo.next-approvedCount)+' more approved reviews to reach the next level'
     :'Diamond level · highest recognition level reached';
   const tierProgressPercent=tierInfo.next?Math.max(0,Math.min(100,((approvedCount-tierInfo.min)/(tierInfo.next-tierInfo.min))*100)):100;
   $('profileProgressBar').style.width=tierProgressPercent+'%';
