@@ -98,7 +98,7 @@ body[data-page="withdrawal"] #withdrawal,
 body[data-page="withdrawal-history"] #withdrawal-history,
 body[data-page="transaction-history"] #transaction-history{display:block!important}
 </style>
-</head>
+<style id="hide-member-points-history">.balance,#history{display:none!important}.panel:has(> #history) > h3{display:none!important}</style></head>
 <body id="home">
 <header><div class="wrap nav"><button class="menuToggle hidden" id="menuToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">☰</button><a class="brand" href="#"><i>✦</i>TripAdvisor Rewards</a><nav class="links"><a href="#how">Website details</a><a href="#account" onclick="openMemberArea()">My account</a></nav><button class="btn" id="authCta" type="button" onclick="openMemberArea()">Sign in / Create account</button></div></header>
 <section id="memberHomeSummary" class="member-home-summary hidden"><div class="wrap member-home-grid"><article class="member-home-card"><div class="member-home-label">Your username</div><div class="member-home-value" id="homeUsername">Member</div><div class="member-home-note">Your account</div></article><article class="member-home-card"><div class="member-home-label">Points today</div><div class="member-home-value" id="homeDailyPoints">0</div><div class="member-home-note">Earned today</div></article><article class="member-home-card"><div class="member-home-label">Total points</div><div class="member-home-value" id="homeTotalPoints">0</div><div class="member-home-note">Current balance</div></article></div></section>
