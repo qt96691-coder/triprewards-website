@@ -432,13 +432,13 @@ function renderTier(reviewCount){
 }
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function refresh(){
- if(!supabase){setupNotice();return;}
+ if(!supabase){$('signedOut').classList.remove('hidden');$('publicDepositPreview')?.classList.remove('hidden');setupNotice();return;}
  try{
   const {data:{user},error:authError}=await supabase.auth.getUser();
   if(authError)throw authError;
   currentUser=user;applyAuthChrome(user);if(user)await loadReviewQueue();else if($('reviewQueue'))$('reviewQueue').innerHTML='<div class="status">Please sign in to use Write Reviews.</div>';
   if(!user){$('signedOut').classList.remove('hidden');$('signedIn').classList.add('hidden');$('publicDepositPreview')?.classList.remove('hidden');const homeSummary=$('memberHomeSummary');if(homeSummary)homeSummary.classList.add('hidden');return;}
-  $('signedOut').classList.add('hidden');$('signedIn').classList.remove('hidden');$('publicDepositPreview')?.classList.add('hidden');
+  $('signedOut').classList.add('hidden');$('signedIn').classList.remove('hidden');$('publicDepositPreview')?.classList.remove('hidden');
   $('userEmail').textContent=user.email||'';$('welcome').textContent='Welcome to your dashboard';
   const {data:profile,error:profileError}=await supabase.from('profiles').select('id,email,full_name,role,referral_code').eq('id',user.id).single();
   if(profileError)throw new Error('Account profile is not ready. Confirm your email and try signing in again.');
@@ -591,7 +591,7 @@ let publicSelectedDepositValue=0;
 function selectPublicDepositAmount(value,button){publicSelectedDepositValue=value;document.querySelectorAll('#publicDepositPreview .deposit-amount').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('publicCustomDepositWrap').classList.add('hidden');document.getElementById('publicCustomDepositAmount').value='';updatePublicDepositSummary();}
 function selectPublicCustomDeposit(button){document.querySelectorAll('#publicDepositPreview .deposit-amount').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('publicCustomDepositWrap').classList.remove('hidden');document.getElementById('publicCustomDepositAmount').focus();publicSelectedDepositValue=0;updatePublicDepositSummary();}
 function updatePublicCustomDeposit(){const v=Number(document.getElementById('publicCustomDepositAmount').value);publicSelectedDepositValue=Number.isFinite(v)&&v>0?Math.min(v,100000):0;updatePublicDepositSummary();}
-function updatePublicDepositSummary(){document.getElementById('publicSelectedDepositAmount').textContent='+publicSelectedDepositValue.toLocaleString('en-US',{maximumFractionDigits:2});document.getElementById('publicSelectedDepositAsset').textContent=document.getElementById('publicDepositAsset').value;document.getElementById('publicDepositDemoStatus').classList.add('hidden');}
+function updatePublicDepositSummary(){document.getElementById('publicSelectedDepositAmount').textContent='$'+publicSelectedDepositValue.toLocaleString('en-US',{maximumFractionDigits:2});document.getElementById('publicSelectedDepositAsset').textContent=document.getElementById('publicDepositAsset').value;document.getElementById('publicDepositDemoStatus').classList.add('hidden');}
 function showPublicDepositDemoMessage(){const el=document.getElementById('publicDepositDemoStatus');el.textContent=publicSelectedDepositValue?'Demo preview only. No payment was started and no funds were collected.':'Please select a demo amount first.';el.classList.remove('hidden');}
 document.getElementById('publicDepositAsset')?.addEventListener('change',updatePublicDepositSummary);
 </script></body></html>
