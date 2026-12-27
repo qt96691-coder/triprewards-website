@@ -393,7 +393,7 @@ async function refresh(){
   const entries=rows||[], balance=entries.reduce((n,x)=>n+Number(x.delta),0), lifetime=entries.reduce((n,x)=>n+Math.max(0,Number(x.delta)),0);
   const now=new Date(),dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const dailyPoints=entries.filter(x=>new Date(x.created_at)>=dayStart&&Number(x.delta)>0).reduce((n,x)=>n+Number(x.delta),0);
-  const pointNumber=Math.max(0,Number(balance)),pointTotal='
+  const pointNumber=Math.max(0,Number(balance)),pointTotal='$'+pointNumber.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),dailyTotal='$'+dailyPoints.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
   const displayName=(profile.full_name||user.user_metadata?.full_name||user.email?.split('@')[0]||'Member').trim();
   $('dashboardUsername').textContent=displayName;$('dashboardEmail').textContent=user.email||'';
   $('dashboardDailyPoints').textContent=dailyTotal;$('dashboardTotalPoints').textContent=pointTotal;
