@@ -86,6 +86,18 @@ body[data-page]:not([data-page="home"]) #account .memberPage{padding:8px 0}
 <link rel="dns-prefetch" href="//viaxmdcwlnnxcuhnyoqs.supabase.co">
 <link rel="preconnect" href="https://viaxmdcwlnnxcuhnyoqs.supabase.co" crossorigin>
 <link rel="modulepreload" href="https://esm.sh/@supabase/supabase-js@2" crossorigin>
+<style>
+/* Keep every member page closed by default; reveal only the page selected by the URL. */
+body[data-page] #memberPages .memberPage{display:none!important}
+body[data-page="profile"] #profile,
+body[data-page="invitation-code"] #invitation,
+body[data-page="record"] #record,
+body[data-page="deposit"] #deposit,
+body[data-page="deposit-history"] #deposit-history,
+body[data-page="withdrawal"] #withdrawal,
+body[data-page="withdrawal-history"] #withdrawal-history,
+body[data-page="transaction-history"] #transaction-history{display:block!important}
+</style>
 </head>
 <body id="home">
 <header><div class="wrap nav"><button class="menuToggle hidden" id="menuToggle" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">☰</button><a class="brand" href="#"><i>✦</i>TripAdvisor Rewards</a><nav class="links"><a href="#how">Website details</a><a href="#account" onclick="openMemberArea()">My account</a></nav><button class="btn" id="authCta" type="button" onclick="openMemberArea()">Sign in / Create account</button></div></header>
