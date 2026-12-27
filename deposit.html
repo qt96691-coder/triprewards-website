@@ -563,18 +563,7 @@ function updateCustomDeposit(){
 function updateDepositSummary(){
  const amount=document.getElementById('selectedDepositAmount');
  const asset=document.getElementById('depositAsset');
- if(amount)amount.textContent='
- if(asset)document.getElementById('selectedDepositAsset').textContent=asset.value;
- const status=document.getElementById('depositDemoStatus');if(status)status.classList.add('hidden');
-}
-function showDepositDemoMessage(){
- const status=document.getElementById('depositDemoStatus');
- if(!selectedDepositValue){status.textContent='Please select a demo amount first.';status.classList.remove('hidden');return;}
- status.textContent='Demo preview only. No payment was started and no funds were collected.';
- status.classList.remove('hidden');
-}
-document.getElementById('depositAsset')?.addEventListener('change',updateDepositSummary);
-</script></body></html>+selectedDepositValue.toLocaleString('en-US',{maximumFractionDigits:2});
+ if(amount)amount.textContent='$'+selectedDepositValue.toLocaleString('en-US',{maximumFractionDigits:2});
  if(asset)document.getElementById('selectedDepositAsset').textContent=asset.value;
  const status=document.getElementById('depositDemoStatus');if(status)status.classList.add('hidden');
 }
