@@ -529,7 +529,7 @@ function helpAnswer(raw){const q=raw.toLowerCase();
  if(/google|maps|place|location/.test(q))return 'Places are available as one review task at a time in Write Reviews after you sign in. This website does not copy Google Maps reviews.';
  return 'I do not have an answer for that question yet. Try asking about “points”, “membership levels”, “reviews”, “referrals”, or “accounts”. You can also describe your issue here so the admin team can review it and reply in this chat.';
 }
-function helpOpen(open){helpPanel.classList.toggle('hidden',!open);helpPanel.setAttribute('aria-hidden',String(!open));helpLaunch.setAttribute('aria-expanded',String(open));if(open)document.getElementById('helpInput').focus();}
+function helpOpen(open){helpPanel.classList.toggle('hidden',!open);helpPanel.style.setProperty('display',open?'flex':'none','important');helpPanel.setAttribute('aria-hidden',String(!open));helpLaunch.setAttribute('aria-expanded',String(open));if(open)document.getElementById('helpInput').focus();}
 window.openDepositChat=async(amount,asset)=>{
  const value=Number(amount)||0;
  const selectedAsset=String(asset||'USDT');
@@ -624,6 +624,7 @@ document.getElementById('publicDepositAsset')?.addEventListener('change',updateP
     const input=document.getElementById('helpInput');
     if(!panel||!messages||!input)return;
     panel.classList.remove('hidden');
+    panel.style.setProperty('display','flex','important');
     panel.setAttribute('aria-hidden','false');
     if(launch)launch.setAttribute('aria-expanded','true');
     const value=Number(amount)||0;
