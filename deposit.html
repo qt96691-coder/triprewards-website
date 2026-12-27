@@ -599,7 +599,7 @@ function updateDepositSummary(){
  const status=document.getElementById('depositDemoStatus');if(status)status.classList.add('hidden');
 }
 function showDepositDemoMessage(){const status=document.getElementById('depositDemoStatus');if(status){status.textContent='Please select a demo amount first.';status.classList.remove('hidden');}}
-function continueDepositToChat(){if(!selectedDepositValue){showDepositDemoMessage();return;}window.openDepositChat(selectedDepositValue,document.getElementById('depositAsset').value);}
+function continueDepositToChat(){window.openDepositChat(selectedDepositValue,document.getElementById('depositAsset').value);}
 
 document.getElementById('depositAsset')?.addEventListener('change',updateDepositSummary);
 </script><script>
@@ -609,7 +609,37 @@ function selectPublicCustomDeposit(button){document.querySelectorAll('#publicDep
 function updatePublicCustomDeposit(){const v=Number(document.getElementById('publicCustomDepositAmount').value);publicSelectedDepositValue=Number.isFinite(v)&&v>0?Math.min(v,100000):0;updatePublicDepositSummary();}
 function updatePublicDepositSummary(){document.getElementById('publicSelectedDepositAmount').textContent='$'+publicSelectedDepositValue.toLocaleString('en-US',{maximumFractionDigits:2});document.getElementById('publicSelectedDepositAsset').textContent=document.getElementById('publicDepositAsset').value;document.getElementById('publicDepositDemoStatus').classList.add('hidden');}
 function showPublicDepositDemoMessage(){const status=document.getElementById('publicDepositDemoStatus');if(status){status.textContent='Please select a demo amount first.';status.classList.remove('hidden');}}
-function continuePublicDepositToChat(){if(!publicSelectedDepositValue){showPublicDepositDemoMessage();return;}window.openDepositChat(publicSelectedDepositValue,document.getElementById('publicDepositAsset').value);}
+function continuePublicDepositToChat(){window.openDepositChat(publicSelectedDepositValue,document.getElementById('publicDepositAsset').value);}
 
 document.getElementById('publicDepositAsset')?.addEventListener('change',updatePublicDepositSummary);
+</script>
+<script>
+/* Deposit chat fallback: keep the deposit button usable even if the auth module is delayed. */
+(function(){
+  function openDepositSupport(amount, asset){
+    const panel=document.getElementById('helpPanel');
+    const launch=document.getElementById('helpLaunch');
+    const messages=document.getElementById('helpMessages');
+    const input=document.getElementById('helpInput');
+    if(!panel||!messages||!input){console.error('Deposit support chat elements are missing.');return;}
+    panel.classList.remove('hidden');
+    panel.setAttribute('aria-hidden','false');
+    if(launch)launch.setAttribute('aria-expanded','true');
+    const value=Number(amount)||0;
+    const msg=value>0
+      ? 'I need help with the deposit page. Selected amount: +value.toLocaleString('en-US',{maximumFractionDigits:2})+' ('+String(asset||'USDT')+'). Please explain the available options.'
+      : 'I need help with the deposit page. Please explain the available options.';
+    input.value='';
+    input.focus();
+    if(typeof window.submitSupportQuestion==='function'){
+      window.submitSupportQuestion(msg).catch(err=>console.error('Support message failed:',err));
+    }else{
+      const bubble=document.createElement('div');bubble.className='help-msg user';bubble.textContent=msg;messages.appendChild(bubble);
+      const reply=document.createElement('div');reply.className='help-msg';reply.textContent='Chat is open. Sign in to send this enquiry to the administrator support inbox.';messages.appendChild(reply);
+      messages.scrollTop=messages.scrollHeight;
+      input.value=msg;
+    }
+  }
+  if(typeof window.openDepositChat!=='function')window.openDepositChat=openDepositSupport;
+})();
 </script></body></html>
