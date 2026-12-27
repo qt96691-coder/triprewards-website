@@ -103,7 +103,7 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
 </div></section><div id="memberPages" class="panel hidden" style="margin:20px 0">
 <section id="profile" class="memberPage hidden">
 <style>
-.profileDash{display:grid;gap:15px}.profileHero{background:linear-gradient(135deg,#123c32,#286044);color:#fff;border-radius:20px;padding:24px}.profileHero .eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:850;color:#c9ef76;text-transform:uppercase}.profileHero h2{font-size:clamp(27px,5vw,38px);line-height:1.08;margin:9px 0;color:#fff}.profileHero p{color:#d5e3dc;margin:8px 0 17px}.profileStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profileStat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.profileStat small{color:var(--muted);font-weight:800}.profileStat strong{display:block;color:var(--green);font-size:clamp(23px,4vw,31px);margin-top:6px;overflow-wrap:anywhere}.profileTrip{background:#f1f6ee;border:1px solid #dce8d9;border-radius:17px;padding:18px}.profileTrip h4{margin:0 0 7px;color:var(--green);font-size:18px}.profileTrip p{margin:5px 0;color:#526459}.profileIdentity{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;color:#526459;overflow-wrap:anywhere}.profileProgressLine{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:800;color:var(--green);margin-top:12px}.profileFine{font-size:12px;color:#718078;margin-top:10px}@media(max-width:480px){.profileHero{padding:19px}.profileStats{gap:9px}.profileStat{padding:13px}}
+.profileDash{display:grid;gap:15px}.profileHero{background:linear-gradient(135deg,#123c32,#286044);color:#fff;border-radius:20px;padding:24px}.profileHero .eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:850;color:#c9ef76;text-transform:uppercase}.profileHero h2{font-size:clamp(27px,5vw,38px);line-height:1.08;margin:9px 0;color:#fff}.profileHero p{color:#d5e3dc;margin:8px 0 17px}.profileStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profileStat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.profileStat small{color:var(--muted);font-weight:800}.profileStat strong{display:block;color:var(--green);font-size:clamp(23px,4vw,31px);margin-top:6px;overflow-wrap:anywhere}.profileTrip{background:#f1f6ee;border:1px solid #dce8d9;border-radius:17px;padding:18px}.profileTrip h4{margin:0 0 7px;color:var(--green);font-size:18px}.profileTrip p{margin:5px 0;color:#526459}.profileIdentity{background:linear-gradient(135deg,#e8efff 0%,#eee8ff 100%);border:1px solid #d7def4;border-radius:18px;padding:21px;color:#293b68;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(48,65,112,.08)}.profileIdentity .profileNameLarge{display:block;font-size:clamp(29px,5vw,42px);font-weight:900;line-height:1.12;color:#263d78;margin:8px 0 16px;overflow-wrap:anywhere}.profileIdentity .profileMeta{display:grid;gap:8px}.profileIdentity .profileMeta span{display:block;background:#ffffffb8;border:1px solid #ffffffc9;border-radius:10px;padding:9px 12px;font-size:13px}.profileIdentity .profileMeta b{color:#243b70}.profileProgressLine{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:800;color:var(--green);margin-top:12px}.profileFine{font-size:12px;color:#718078;margin-top:10px}@media(max-width:480px){.profileHero{padding:19px}.profileStats{gap:9px}.profileStat{padding:13px}}
 </style>
 <div class="profileDash">
  <div class="profileHero">
@@ -113,19 +113,26 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
   <a class="btn" href="start-optimization.html">Let's Get Started →</a>
  </div>
  <div class="profileStats">
-  <div class="profileStat"><small>POINTS BALANCE</small><strong id="profileBalance">0 points</strong><small>Approved programme points only</small></div>
-  <div class="profileStat"><small>POINTS TODAY</small><strong id="profileToday">0 points</strong><small>Points from today’s approved activity</small></div>
-  <div class="profileStat"><small>APPROVED REVIEWS</small><strong id="profileApproved">0</strong><small>Reviews approved by an administrator</small></div>
-  <div class="profileStat"><small>LIFETIME POINTS</small><strong id="profileEarned">0 points</strong><small>Total positive points awarded</small></div>
+  <div class="profileStat"><small>BALANCE · POINTS</small><strong id="profileBalance">0 points</strong><small>Current programme points balance</small></div>
+  <div class="profileStat"><small>TODAY · POINTS</small><strong id="profileToday">0 points</strong><small>Points awarded today</small></div>
+  <div class="profileStat"><small>COMPLETED · REVIEWS</small><strong id="profileApproved">0</strong><small>Administrator-approved reviews</small></div>
+  <div class="profileStat"><small>TOTAL EARNED · POINTS</small><strong id="profileEarned">0 points</strong><small>Lifetime positive points awarded</small></div>
  </div>
  <div class="profileTrip">
-  <h4>Membership progress</h4>
+  <h4>Current Membership Level</h4>
   <p id="profilePlanNote">Silver level · 31 approved reviews to reach Gold</p>
-  <div class="profileProgressLine"><span id="profileProgressLabel">0 approved reviews</span><span id="profileTier">🥈 Silver</span></div>
+  <div class="profileProgressLine"><span id="profileProgressLabel">0 / 31 approved reviews</span><span id="profileTier">🥈 Silver</span></div>
   <div class="progressTrack"><div class="progressFill" id="profileProgressBar"></div></div>
-  <p id="profileQuotaNote">Complete genuine reviews of places you have visited. Reviews count after administrator approval.</p>
+  <p id="profileQuotaNote">Only genuine reviews approved by an administrator count towards your membership level.</p>
  </div>
- <div class="profileIdentity">Account: <b id="profileName">—</b><br>Email: <b id="profileEmail">—</b><br>Account type: <b id="profileRole">Member</b></div>
+ <div class="profileIdentity">
+  <div class="eyebrow">YOUR ACCOUNT</div>
+  <strong class="profileNameLarge" id="profileName">—</strong>
+  <div class="profileMeta">
+   <span>Email: <b id="profileEmail">—</b></span>
+   <span>Account type: <b id="profileRole">Member</b></span>
+  </div>
+ </div>
  <form id="profileEditForm" onsubmit="saveProfile(event)" class="panel" style="margin-top:16px">
   <label class="field">Update account name<input id="profileNameInput" type="text" minlength="2" maxlength="60" required autocomplete="name" placeholder="Enter your name"></label>
   <button class="btn dark" id="profileSaveButton" type="submit">Update Profile</button>
@@ -464,9 +471,9 @@ async function refresh(){
   const silverCompleted=Math.min(approvedCount,30);
   $('profileApproved').textContent=approvedCount.toLocaleString();
   $('profileEarned').textContent=moneyEarned;
-  $('profileProgressLabel').textContent=approvedCount.toLocaleString()+' approved reviews';
+  $('profileProgressLabel').textContent=tierInfo.next?approvedCount.toLocaleString()+' / '+tierInfo.next.toLocaleString()+' approved reviews':approvedCount.toLocaleString()+' approved reviews';
   $('profileTier').textContent=tierInfo.name;
-  $('profileName').textContent=displayName;
+  $('profileName').textContent=displayName;$('profileNameInput').value=displayName;
   $('profileEmail').textContent=user.email||'';
   $('profileRole').textContent=profile.role==='admin'?'Administrator':'Member';
   $('profilePlanNote').textContent=tierInfo.next
