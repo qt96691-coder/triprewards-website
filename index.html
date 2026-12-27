@@ -127,7 +127,7 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
 <div class="tierInfo">Membership is free. Only genuine reviews approved by the administrator count towards your level. Points are programme points, not cash, and levels do not guarantee cash payouts.</div>
 <div class="membership-help"><div><b>Need help with your membership?</b><p>Chat with Customer Service for questions about your level and programme benefits.</p></div><button class="btn dark" type="button" onclick="helpOpen(true)">Contact Customer Service</button></div>
 </div></section><div id="memberPages" class="panel hidden" style="margin:20px 0">
-<section id="profile" class="memberPage hidden"><h3>My Profile</h3><p class="muted">Your registered account information.</p><div class="status member-profile-details">Email: <b id="profileEmail">—</b><br>Account name: <b id="profileName">—</b><br>Account type: <b id="profileRole">Member</b></div></section>
+<section id="profile" class="memberPage hidden"><h3>My Profile</h3><p class="muted">View and update your account name. Your registered email and account type are protected.</p><div class="member-detail-card"><h3>Account details</h3><div class="member-detail-name" id="profileName">Member</div><p>Registered email: <b id="profileEmail">—</b></p><p>Account type: <b id="profileRole">Member</b></p></div><form id="profileEditForm" onsubmit="saveProfile(event)" class="panel" style="margin-top:16px"><label class="field">Update account name<input id="profileNameInput" type="text" minlength="2" maxlength="60" required autocomplete="name" placeholder="Enter your name"></label><button class="btn dark" id="profileSaveButton" type="submit">Update Profile</button><div id="profileUpdateStatus" class="status" role="status" aria-live="polite">You can change your account name here.</div></form></section>
 <section id="invitation" class="memberPage hidden"><h3>Invitation Code</h3><p class="muted">Your personal referral code is ready to share. Anyone who creates an account using your link joins your team. Referral points are added after administrator approval.</p><div class="referral-stats"><article><small>Team members</small><strong id="myReferralTotal">0</strong></article><article><small>Approved referrals</small><strong id="myReferralApproved">0</strong></article><article><small>Referral points earned</small><strong id="myReferralPoints">0</strong></article></div><label class="field">Your referral code<input id="myReferralCode" readonly></label><label class="field">Your invitation link<input id="referralLink" readonly></label><div class="placeActions"><button class="btn dark" type="button" onclick="copyReferralLink()">Copy invitation link</button><button class="btn" type="button" onclick="shareReferralLink()">Share on WhatsApp</button></div><div id="myReferralTeam" class="status">Your team members will appear here.</div><p class="muted" id="referralStatus"></p></section>
 <section id="record" class="memberPage hidden"><h3>My Review Record</h3><p class="muted">Your submitted reviews and their approval status.</p><div id="myReviewRecord">Loading review record…</div></section>
 <section id="deposit" class="memberPage hidden"><h3>Deposit Support</h3><div class="status">For deposit questions or assistance, contact administrator support through the chatbot. Real-money deposits and payment collection are not currently available. Never share bank details, card numbers, passwords, or one-time verification codes in chat.</div><button class="btn dark" type="button" onclick="openFinanceHelp('deposit')">Open Deposit Support Chat</button></section>
@@ -193,8 +193,12 @@ window.openMemberArea=async(target)=>{
   if(target==='profile'&&currentUser){
    document.getElementById('profileEmail').textContent=currentUser.email||'—';
    const {data:p,error}=await supabase.from('profiles').select('full_name,role').eq('id',currentUser.id).single();
-   document.getElementById('profileName').textContent=error?'Could not load':p?.full_name||'—';
+   const profileName=p?.full_name||currentUser.user_metadata?.full_name||currentUser.email?.split('@')[0]||'Member';
+   document.getElementById('profileName').textContent=error?'Could not load':profileName;
+   document.getElementById('profileNameInput').value=error?'':profileName;
    document.getElementById('profileRole').textContent=p?.role||'Member';
+   const profileStatus=document.getElementById('profileUpdateStatus');
+   if(profileStatus)profileStatus.textContent=error?'Could not load your profile details.':'You can change your account name here.';
   }
   if(target==='invitation'&&currentUser){
    const {data:p,error}=await supabase.from('profiles').select('referral_code').eq('id',currentUser.id).single();
@@ -222,6 +226,28 @@ window.openMemberArea=async(target)=>{
   if(target==='transaction-history')document.getElementById('allTransactionHistory').innerHTML=document.getElementById('history')?.innerHTML||'No points activity yet.';
  }
  requestAnimationFrame(()=>{const node=target==='write-reviews'?reviewSection:target?document.getElementById(target):area;node?.scrollIntoView({behavior:'smooth',block:'start'});});
+};
+window.saveProfile=async(event)=>{
+ event.preventDefault();
+ const input=document.getElementById('profileNameInput');
+ const button=document.getElementById('profileSaveButton');
+ const status=document.getElementById('profileUpdateStatus');
+ const name=(input?.value||'').trim().replace(/\\s+/g,' ');
+ if(!currentUser){if(status)status.textContent='Please sign in again to update your profile.';return;}
+ if(name.length<2||name.length>60){if(status)status.textContent='Please enter a name between 2 and 60 characters.';return;}
+ if(button)button.disabled=true;
+ if(status)status.textContent='Saving your profile…';
+ try{
+  const {data,error}=await supabase.from('profiles').update({full_name:name}).eq('id',currentUser.id).select('full_name').single();
+  if(error)throw error;
+  const savedName=data?.full_name||name;
+  document.getElementById('profileName').textContent=savedName;
+  document.getElementById('dashboardUsername').textContent=savedName;
+  document.getElementById('homeUsername').textContent=savedName;
+  if(status)status.textContent='Profile updated successfully.';
+ }catch(e){
+  if(status)status.textContent=e.message||'Could not update your profile. Please try again.';
+ }finally{if(button)button.disabled=false;}
 };
 window.toggleMenu=(force)=>{const menu=document.getElementById('sideMenu'),shade=document.getElementById('menuShade'),btn=document.getElementById('menuToggle');const open=typeof force==='boolean'?force:!menu.classList.contains('open');menu.classList.toggle('open',open);shade.classList.toggle('open',open);menu.setAttribute('aria-hidden',String(!open));btn.setAttribute('aria-expanded',String(open));};
 window.copyReferralLink=async()=>{const el=$('referralLink');try{await navigator.clipboard.writeText(el.value);$('referralStatus').textContent='Referral link copied. Share it with someone you know.';}catch(e){el.select();document.execCommand('copy');$('referralStatus').textContent='Referral link copied.';}};
