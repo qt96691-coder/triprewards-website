@@ -90,9 +90,9 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
 <h3 class="membership-subhead">Available membership levels</h3>
 <div class="tierGrid">
 <article class="tierCard current"><div class="tierName">🥈 Silver</div><div class="tierMin">0–30 approved reviews</div><div class="tierPerk">• Standard programme points</div><div class="tierPerk">• Silver member badge</div><div class="tierPerk">• Customer Service access</div></article>
-<article class="tierCard"><div class="tierName">🥇 Gold</div><div class="tierMin">31–49 approved reviews</div><div class="tierPerk">• 1.10× eligible points</div><div class="tierPerk">• Gold member badge</div><div class="tierPerk">• Early access to selected activities</div></article>
-<article class="tierCard"><div class="tierName">💠 Platinum</div><div class="tierMin">50–79 approved reviews</div><div class="tierPerk">• 1.25× eligible points</div><div class="tierPerk">• Platinum member badge</div><div class="tierPerk">• Priority review queue</div></article>
-<article class="tierCard"><div class="tierName">💎 Diamond</div><div class="tierMin">80+ approved reviews</div><div class="tierPerk">• 1.50× eligible points</div><div class="tierPerk">• Diamond member badge</div><div class="tierPerk">• Priority support and selected activities</div></article>
+<article class="tierCard"><div class="tierName">🥇 Gold</div><div class="tierMin">31–49 approved reviews</div><div class="tierPerk">• Gold membership badge and progress recognition</div><div class="tierPerk">• Gold member badge</div><div class="tierPerk">• Early access to selected activities</div></article>
+<article class="tierCard"><div class="tierName">💠 Platinum</div><div class="tierMin">50–79 approved reviews</div><div class="tierPerk">• Platinum membership badge and progress recognition</div><div class="tierPerk">• Platinum member badge</div><div class="tierPerk">• Priority review queue</div></article>
+<article class="tierCard"><div class="tierName">💎 Diamond</div><div class="tierMin">80+ approved reviews</div><div class="tierPerk">• Diamond membership badge and progress recognition</div><div class="tierPerk">• Diamond member badge</div><div class="tierPerk">• Priority support and selected activities</div></article>
 </div>
 <div class="tierInfo">Membership is free. Only genuine reviews approved by the administrator count towards your level. Points are programme points, not cash, and levels do not guarantee cash payouts.</div>
 <div class="membership-help"><div><b>Need help with your membership?</b><p>Chat with Customer Service for questions about your level and programme benefits.</p></div><button class="btn dark" type="button" onclick="helpOpen(true)">Contact Customer Service</button></div>
@@ -376,7 +376,7 @@ window.reviewReferral=async(id,decision)=>{
 };
 window.signOut=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){message('authStatus',error.message,true);return;}location.reload();};
 function renderTier(reviewCount){
- const tiers=[{name:'Silver',icon:'🥈',min:0,next:31,perk:'Standard points on approved contributions and a Silver badge.'},{name:'Gold',icon:'🥇',min:31,next:50,perk:'1.10× eligible contribution points, Gold badge and early activity access.'},{name:'Platinum',icon:'💠',min:50,next:80,perk:'1.25× eligible contribution points, Platinum badge and priority review.'},{name:'Diamond',icon:'💎',min:80,next:null,perk:'1.50× eligible contribution points, Diamond badge, priority support and exclusive activities.'}];
+ const tiers=[{name:'Silver',icon:'🥈',min:0,next:31,perk:'Silver membership badge and progress recognition.'},{name:'Gold',icon:'🥇',min:31,next:50,perk:'Gold membership badge and progress recognition.'},{name:'Platinum',icon:'💠',min:50,next:80,perk:'Platinum membership badge and progress recognition.'},{name:'Diamond',icon:'💎',min:80,next:null,perk:'Diamond membership badge and progress recognition.'}];
  const t=[...tiers].reverse().find(x=>reviewCount>=x.min)||tiers[0], n=tiers[tiers.indexOf(t)+1];
  $('memberTier').textContent=t.icon+' '+t.name;$('lifetimePoints').textContent=reviewCount.toLocaleString()+' approved reviews';$('tierBenefit').textContent=t.perk;
  $('tierProgress').style.width=(n?Math.max(0,Math.min(100,(reviewCount-t.min)/(n.min-t.min)*100)):100)+'%';
