@@ -174,6 +174,10 @@ window.goHome=()=>{document.getElementById('account')?.classList.add('hidden');d
 window.openMemberArea=async(target)=>{
  const area=document.getElementById('account'),reviewSection=document.getElementById('write-reviews'),memberPages=document.getElementById('memberPages');
  if(!area)return;
+ const isRecordView=target==='record';
+ document.querySelector('.member-overview')?.classList.toggle('hidden',isRecordView);
+ document.getElementById('memberHomeSummary')?.classList.toggle('hidden',isRecordView);
+ document.getElementById('userEmail')?.classList.toggle('hidden',isRecordView);
  area.classList.remove('hidden');
  if(!currentUser&&target&&target!=='account'){
   reviewSection?.classList.add('hidden');
