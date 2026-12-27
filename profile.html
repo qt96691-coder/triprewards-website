@@ -125,6 +125,11 @@ body[data-page="transaction-history"] #transaction-history{display:block!importa
   <p id="profileQuotaNote">Complete genuine reviews of places you have visited. Reviews count after administrator approval.</p>
  </div>
  <div class="profileIdentity">Account: <b id="profileName">—</b><br>Email: <b id="profileEmail">—</b><br>Account type: <b id="profileRole">Member</b></div>
+ <form id="profileEditForm" onsubmit="saveProfile(event)" class="panel" style="margin-top:16px">
+  <label class="field">Update account name<input id="profileNameInput" type="text" minlength="2" maxlength="60" required autocomplete="name" placeholder="Enter your name"></label>
+  <button class="btn dark" id="profileSaveButton" type="submit">Update Profile</button>
+  <div id="profileUpdateStatus" class="status" role="status" aria-live="polite">You can change your account name here.</div>
+ </form>
  <p class="profileFine">Programme points are not money. They have no cash value and cannot be withdrawn or paid as commissions.</p>
 </div></section>
 <section id="invitation" class="memberPage hidden"><h3>Invitation Code</h3><p class="muted">Share your invitation link with someone you know. Referrals are reviewed by an administrator before approval.</p><label class="field">Your referral code<input id="myReferralCode" readonly></label><label class="field">Your invitation link<input id="referralLink" readonly></label><button class="btn dark" type="button" onclick="copyReferralLink()">Copy invitation link</button><p class="muted" id="referralStatus"></p></section>
@@ -173,8 +178,12 @@ window.openMemberArea=async(target)=>{
   if(target==='profile'&&currentUser){
    document.getElementById('profileEmail').textContent=currentUser.email||'—';
    const {data:p,error}=await supabase.from('profiles').select('full_name,role').eq('id',currentUser.id).single();
-   document.getElementById('profileName').textContent=error?'Could not load':p?.full_name||'—';
+   const profileName=p?.full_name||currentUser.user_metadata?.full_name||currentUser.email?.split('@')[0]||'Member';
+   document.getElementById('profileName').textContent=error?'Could not load':profileName;
+   document.getElementById('profileNameInput').value=error?'':profileName;
    document.getElementById('profileRole').textContent=p?.role||'Member';
+   const profileStatus=document.getElementById('profileUpdateStatus');
+   if(profileStatus)profileStatus.textContent=error?'Could not load your profile details.':'You can change your account name here.';
   }
   if(target==='invitation'&&currentUser){
    const {data:p,error}=await supabase.from('profiles').select('referral_code').eq('id',currentUser.id).single();
@@ -191,6 +200,30 @@ window.openMemberArea=async(target)=>{
   if(target==='transaction-history')document.getElementById('allTransactionHistory').innerHTML=document.getElementById('history')?.innerHTML||'No points activity yet.';
  }
  requestAnimationFrame(()=>{const node=target==='write-reviews'?reviewSection:target?document.getElementById(target):area;node?.scrollIntoView({behavior:'smooth',block:'start'});});
+};
+window.saveProfile=async(event)=>{
+ event.preventDefault();
+ const input=document.getElementById('profileNameInput');
+ const button=document.getElementById('profileSaveButton');
+ const status=document.getElementById('profileUpdateStatus');
+ const name=(input?.value||'').trim().replace(/\s+/g,' ');
+ if(!currentUser){if(status)status.textContent='Please sign in again to update your profile.';return;}
+ if(name.length<2||name.length>60){if(status)status.textContent='Please enter a name between 2 and 60 characters.';return;}
+ if(button)button.disabled=true;
+ if(status)status.textContent='Saving your profile…';
+ try{
+  const {data,error}=await supabase.from('profiles').update({full_name:name}).eq('id',currentUser.id).select('full_name').single();
+  if(error)throw error;
+  const savedName=data?.full_name||name;
+  document.getElementById('profileName').textContent=savedName;
+  const dashboardName=document.getElementById('dashboardUsername');
+  if(dashboardName)dashboardName.textContent=savedName;
+  const homeName=document.getElementById('homeUsername');
+  if(homeName)homeName.textContent=savedName;
+  if(status)status.textContent='Profile updated successfully.';
+ }catch(e){
+  if(status)status.textContent='Update failed: '+(e.message||'Please try again.');
+ }finally{if(button)button.disabled=false;}
 };
 window.toggleMenu=(force)=>{const menu=document.getElementById('sideMenu'),shade=document.getElementById('menuShade'),btn=document.getElementById('menuToggle');const open=typeof force==='boolean'?force:!menu.classList.contains('open');menu.classList.toggle('open',open);shade.classList.toggle('open',open);menu.setAttribute('aria-hidden',String(!open));btn.setAttribute('aria-expanded',String(open));};
 window.copyReferralLink=async()=>{const el=$('referralLink');try{await navigator.clipboard.writeText(el.value);$('referralStatus').textContent='Referral link copied. Share it with someone you know.';}catch(e){el.select();document.execCommand('copy');$('referralStatus').textContent='Referral link copied.';}};
